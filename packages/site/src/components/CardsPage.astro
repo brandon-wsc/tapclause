@@ -25,16 +25,23 @@ function tagRank(id: string): number {
   return idx === -1 ? tagOrder.length : idx;
 }
 
+function resolveTags(tagIds: Iterable<string>) {
+  return [...tagIds]
+    .filter((id) => id !== "general")
+    .sort((a, b) => tagRank(a) - tagRank(b))
+    .map((id) => ({
+      id,
+      label: tagLabelMap[id] ?? catalog.tags.find((tag) => tag.id === id)?.label ?? id,
+    }));
+}
+
 function cardRow(card: CatalogCard) {
   const openTagIds = new Set(
     card.rates
       .filter((rate) => openOnSnapshot(rate.effectiveFrom, rate.effectiveTo))
       .flatMap((rate) => rate.tags.map((tag) => tag.id)),
   );
-  const sortedTagIds = [...openTagIds]
-    .filter((id) => id !== "general")
-    .sort((a, b) => tagRank(a) - tagRank(b));
-  const tagLabels = sortedTagIds.map((id) => tagLabelMap[id] ?? catalog.tags.find((tag) => tag.id === id)?.label ?? id);
+  const tagLabels = resolveTags(openTagIds).map((tag) => tag.label);
   const fee = card.fees.find((f) => f.kind === "annual") ?? null;
   return {
     href: cardPagePath(locale, card.slug),
@@ -60,13 +67,7 @@ const groups = catalog.issuers.map((issuer) => {
 });
 
 const usedTagIds = new Set(groups.flatMap((g) => g.rows.flatMap((r) => r.tagIds)));
-const filterTags = [...usedTagIds]
-  .filter((id) => id !== "general")
-  .sort((a, b) => tagRank(a) - tagRank(b))
-  .map((id) => ({
-    id,
-    label: tagLabelMap[id] ?? catalog.tags.find((tag) => tag.id === id)?.label ?? id,
-  }));
+const filterTags = resolveTags(usedTagIds);
 ---
 
 <Base
