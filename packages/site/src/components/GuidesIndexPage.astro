@@ -44,7 +44,6 @@ const home = localePath(locale);
                 <li class="guide-card">
                   <div class="guide-meta">
                     <span>{ui.guides.reviewedLabel} {guide.last_reviewed_at}</span>
-                    <a href={guide.url}>{ui.guides.rawMarkdownLabel}</a>
                   </div>
                   <h2><a href={guidePagePath(locale, guide.slug)}>{copy.title}</a></h2>
                   <p>{copy.summary}</p>

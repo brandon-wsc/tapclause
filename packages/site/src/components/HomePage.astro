@@ -217,7 +217,11 @@ const coverageSummary = ui.coverage.summary
           <div class="manual-card">
             <h3>{ui.manual.mcpTitle}</h3>
             <p>{ui.manual.mcpBody}</p>
-            <pre>{mcpConfig}</pre>
+            <pre>{links.mcp}</pre>
+            <details class="manual-json-toggle">
+              <summary>{ui.manual.jsonToggle}</summary>
+              <pre>{mcpConfig}</pre>
+            </details>
           </div>
         </div>
       </div>

@@ -53,8 +53,6 @@ const guidesHome = guidePagePath(locale);
           <p class="eyebrow"><a href={home}>TapClause</a> / <a href={guidesHome}>{ui.guides.eyebrow}</a></p>
           <div class="guide-actions">
             <span>{ui.guides.reviewedLabel} {guide.last_reviewed_at}</span>
-            <a href={guide.url}>{ui.guides.rawMarkdownLabel}</a>
-            <code>get_guide("{guide.slug}")</code>
           </div>
         </div>
 
@@ -80,16 +78,16 @@ const guidesHome = guidePagePath(locale);
         }
 
         <section class={`guide-ref guide-ref-${locale}`} aria-labelledby="guide-ref-heading">
-          {locale === "zh-HK" && (
-            <div class="guide-ref-head">
-              <h2 id="guide-ref-heading">{ui.guides.referenceHeading}</h2>
-              <p>{ui.guides.referenceNote}</p>
-            </div>
-          )}
-          {locale === "en" && <h2 id="guide-ref-heading" class="sr-only">{ui.guides.referenceHeading}</h2>}
-          <div class="guide-prose" lang="en">
-            <Content />
+          <div class="guide-ref-head">
+            <h2 id="guide-ref-heading">{ui.guides.referenceHeading}</h2>
+            <p>{ui.guides.referenceNote}</p>
           </div>
+          <details class="card-clauses-toggle guide-ref-toggle">
+            <summary>{ui.guides.referenceToggle}</summary>
+            <div class="guide-prose" lang="en">
+              <Content />
+            </div>
+          </details>
         </section>
 
         <McpCallout locale={locale} guideSlug={guide.slug}>

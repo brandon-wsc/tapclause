@@ -31,15 +31,17 @@ function cardRow(card: CatalogCard) {
       .filter((rate) => openOnSnapshot(rate.effectiveFrom, rate.effectiveTo))
       .flatMap((rate) => rate.tags.map((tag) => tag.id)),
   );
-  const tagLabels = [...openTagIds]
+  const sortedTagIds = [...openTagIds]
     .filter((id) => id !== "general")
-    .sort((a, b) => tagRank(a) - tagRank(b))
-    .map((id) => tagLabelMap[id] ?? catalog.tags.find((tag) => tag.id === id)?.label ?? id);
+    .sort((a, b) => tagRank(a) - tagRank(b));
+  const tagLabels = sortedTagIds.map((id) => tagLabelMap[id] ?? catalog.tags.find((tag) => tag.id === id)?.label ?? id);
   const fee = card.fees.find((f) => f.kind === "annual") ?? null;
   return {
     href: cardPagePath(locale, card.slug),
     name: card.name,
+    issuer: card.issuer,
     network: card.network.toUpperCase().split("/").join(" / "),
+    tagIds: [...openTagIds],
     tagLabels,
     generalOnly: tagLabels.length === 0 && openTagIds.has("general"),
     feeAmount: !fee ? null : fee.feeHkd === null ? cd.feeUnknown : `HK$${fee.feeHkd.toLocaleString("en-US")}`,
@@ -56,6 +58,15 @@ const groups = catalog.issuers.map((issuer) => {
     count: rows.length === 1 ? cp.cardCountOne : cp.cardCount.replace("{n}", String(rows.length)),
   };
 });
+
+const usedTagIds = new Set(groups.flatMap((g) => g.rows.flatMap((r) => r.tagIds)));
+const filterTags = [...usedTagIds]
+  .filter((id) => id !== "general")
+  .sort((a, b) => tagRank(a) - tagRank(b))
+  .map((id) => ({
+    id,
+    label: tagLabelMap[id] ?? catalog.tags.find((tag) => tag.id === id)?.label ?? id,
+  }));
 ---
 
 <Base
@@ -78,6 +89,28 @@ const groups = catalog.issuers.map((issuer) => {
 
     <section class="band">
       <div class="wrap">
+        <div class="ci-controls">
+          <input
+            type="search"
+            id="ci-search"
+            class="ci-search"
+            placeholder={cd.searchPlaceholder}
+            aria-label={cd.searchPlaceholder}
+            autocomplete="off"
+          />
+          <div class="ci-filter-tags" role="group" aria-label={ui.coverage.tagsLabel}>
+            <button type="button" class="ci-filter-btn is-active" data-tag="" aria-pressed="true">
+              {cd.allTagsLabel}
+            </button>
+            {filterTags.map((tag) => (
+              <button type="button" class="ci-filter-btn" data-tag={tag.id} aria-pressed="false">
+                {tag.label}
+              </button>
+            ))}
+          </div>
+          <p id="ci-status" class="ci-status" aria-live="polite" hidden></p>
+        </div>
+
         <div class="ci-head" aria-hidden="true">
           <span>{cp.colCard}</span>
           <span>{cp.colNetwork}</span>
@@ -95,7 +128,11 @@ const groups = catalog.issuers.map((issuer) => {
               </h2>
               <ul class="ci-list">
                 {group.rows.map((row) => (
-                  <li class="ci-row">
+                  <li
+                    class="ci-row"
+                    data-search={`${row.issuer} ${row.name} ${row.network}`.toLowerCase()}
+                    data-tags={row.tagIds.join(",")}
+                  >
                     <a class="ci-name" href={row.href}>
                       {row.name}
                     </a>
@@ -134,6 +171,8 @@ const groups = catalog.issuers.map((issuer) => {
           ))
         }
 
+        <p id="ci-empty" class="ci-empty" hidden>{cd.noMatch}</p>
+
         <div class="ci-tags-all">
           <h2>{ui.coverage.tagsLabel}</h2>
           <div class="cov-tags">
@@ -147,3 +186,61 @@ const groups = catalog.issuers.map((issuer) => {
   </main>
   <SiteFooter locale={locale} />
 </Base>
+
+<script define:vars={{ matchCountTemplate: cd.matchCount }}>
+  const searchInput = document.getElementById("ci-search");
+  const tagButtons = Array.from(document.querySelectorAll(".ci-filter-btn"));
+  const groups = Array.from(document.querySelectorAll(".ci-group"));
+  const statusEl = document.getElementById("ci-status");
+  const emptyEl = document.getElementById("ci-empty");
+
+  let activeTag = "";
+
+  function applyFilter() {
+    const q = (searchInput instanceof HTMLInputElement ? searchInput.value : "").trim().toLowerCase();
+    let totalVisible = 0;
+
+    for (const group of groups) {
+      const rows = Array.from(group.querySelectorAll(".ci-row"));
+      let groupVisible = 0;
+      for (const row of rows) {
+        const hay = row.getAttribute("data-search") || "";
+        const tags = (row.getAttribute("data-tags") || "").split(",").filter(Boolean);
+        const matchesQuery = !q || hay.includes(q);
+        const matchesTag = !activeTag || tags.includes(activeTag);
+        const show = matchesQuery && matchesTag;
+        row.hidden = !show;
+        if (show) {
+          groupVisible += 1;
+          totalVisible += 1;
+        }
+      }
+      group.hidden = groupVisible === 0;
+    }
+
+    const filtering = Boolean(q || activeTag);
+    if (statusEl) {
+      statusEl.hidden = !filtering;
+      if (filtering) statusEl.textContent = matchCountTemplate.replace("{n}", String(totalVisible));
+    }
+    if (emptyEl) {
+      emptyEl.hidden = totalVisible > 0;
+    }
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener("input", applyFilter);
+  }
+
+  for (const btn of tagButtons) {
+    btn.addEventListener("click", () => {
+      activeTag = btn.getAttribute("data-tag") || "";
+      for (const other of tagButtons) {
+        const isCurrent = other === btn;
+        other.classList.toggle("is-active", isCurrent);
+        other.setAttribute("aria-pressed", String(isCurrent));
+      }
+      applyFilter();
+    });
+  }
+</script>
