@@ -11,7 +11,6 @@ import {
   openOnSnapshot,
   tagPagePath,
   type CardRate,
-  type CardTerm,
   type CatalogCard,
   type CatalogTag,
 } from "../data/catalog";
@@ -40,7 +39,6 @@ const cf = ui.cardsFacet;
 const home = localePath(locale);
 const cardsHome = cardPagePath(locale);
 const tagLabelMap = cd.tagLabels as Record<string, string | undefined>;
-const catchKinds = new Set<CardTerm["kind"]>(["cap", "min_spend", "registration_required"]);
 
 function summarizeCatches(card: CatalogCard, rates: CardRate[]): string {
   const termById = new Map(card.terms.map((term) => [term.id, term]));
@@ -49,7 +47,6 @@ function summarizeCatches(card: CatalogCard, rates: CardRate[]): string {
     for (const id of rate.termIds) {
       const term = termById.get(id);
       if (!term || !openOnSnapshot(term.effectiveFrom, term.effectiveTo)) continue;
-      if (!catchKinds.has(term.kind)) continue;
       for (const line of termSummaryLines(locale, term)) seen.add(line);
     }
   }

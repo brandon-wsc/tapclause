@@ -27,6 +27,17 @@ export function annualFeeDisplay(
   };
 }
 
+export function minSpendLine(locale: Locale, term: CardTerm): string | null {
+  if (term.kind !== "min_spend" || term.thresholdHkd === null) return null;
+  const cd = t(locale).cardDetail;
+  const periodMap = cd.periods as Record<string, string | undefined>;
+  const amount = term.thresholdHkd.toLocaleString("en-US");
+  const period = term.period ? periodMap[term.period] : undefined;
+  return period
+    ? cd.minSpendPeriod.replace("{amount}", amount).replace("{period}", period)
+    : cd.minSpendSummary.replace("{amount}", amount);
+}
+
 export function termSummaryLines(locale: Locale, term: CardTerm): string[] {
   const cd = t(locale).cardDetail;
   const periodMap = cd.periods as Record<string, string | undefined>;
@@ -41,15 +52,8 @@ export function termSummaryLines(locale: Locale, term: CardTerm): string[] {
         : cd.capNoPeriod.replace("{cap}", cap),
     );
   }
-  if (term.kind === "min_spend" && term.thresholdHkd !== null) {
-    const amount = term.thresholdHkd.toLocaleString("en-US");
-    const period = term.period ? periodMap[term.period] : undefined;
-    parts.push(
-      period
-        ? cd.minSpendPeriod.replace("{amount}", amount).replace("{period}", period)
-        : cd.minSpendSummary.replace("{amount}", amount),
-    );
-  }
+  const spend = minSpendLine(locale, term);
+  if (spend) parts.push(spend);
   if (term.kind === "merchant_list" || term.kind === "registration_required") {
     parts.push(
       term.kind === "registration_required" && term.registerBy

@@ -24,10 +24,12 @@ const scoreRequest = JSON.stringify({
   params: { name: "score_candidates", arguments: demoCall },
 });
 
+const shellScoreRequest = scoreRequest.replaceAll("'", "'\\''");
+
 const curlSnippet = `curl -s ${links.mcp} \\
   -H 'content-type: application/json' \\
   -H 'accept: application/json, text/event-stream' \\
-  -d '${scoreRequest}'`;
+  -d '${shellScoreRequest}'`;
 
 const fetchSnippet = `const res = await fetch("${links.mcp}", {
   method: "POST",

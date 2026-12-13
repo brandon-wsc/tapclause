@@ -10,7 +10,13 @@ import {
   type CardTerm,
   type CatalogCard,
 } from "../data/catalog";
-import { annualFeeDisplay, formatShownRate, termSummaryLines } from "../data/cardRows";
+import {
+  annualFeeDisplay,
+  formatNetwork,
+  formatShownRate,
+  minSpendLine,
+  termSummaryLines,
+} from "../data/cardRows";
 import { cardDetailJsonLd } from "../data/jsonld";
 import { type Locale, localePath, t } from "../i18n";
 import Base from "../layouts/Base.astro";
@@ -25,7 +31,7 @@ const ui = t(locale);
 const cd = ui.cardDetail;
 const home = localePath(locale);
 const cardsHome = cardPagePath(locale);
-const networkLabel = card.network.toUpperCase();
+const networkLabel = formatNetwork(card.network);
 const title = `${card.name} — ${cd.metaTitleSuffix}`;
 const description = cd.metaDescription
   .replace("{name}", card.name)
@@ -45,9 +51,8 @@ const tagLabelMap = cd.tagLabels as Record<string, string | undefined>;
 const activeRates = card.rates.filter((rate) => openOnSnapshot(rate.effectiveFrom, rate.effectiveTo));
 const openTerms = card.terms.filter((term) => openOnSnapshot(term.effectiveFrom, term.effectiveTo));
 
-function minSpendLine(term: CardTerm): string | null {
-  if (term.kind !== "min_spend" || term.thresholdHkd === null) return null;
-  return termSummaryLines(locale, term).at(-1) ?? null;
+function minSpend(term: CardTerm): string | null {
+  return minSpendLine(locale, term);
 }
 
 const termById = new Map(card.terms.map((term) => [term.id, term]));
@@ -102,7 +107,7 @@ for (const term of openTerms.filter((t) => t.kind === "fx_fee")) {
 
 for (const kind of ["registration_required", "min_spend", "eligibility", "exclusion"] as const) {
   for (const match of openTerms.filter((t) => t.kind === kind)) {
-    const spend = minSpendLine(match);
+    const spend = minSpend(match);
     let value: string;
     if (spend) {
       value = spend;
