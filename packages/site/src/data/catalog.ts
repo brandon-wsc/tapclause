@@ -362,12 +362,51 @@ export function toolNames(guideSlug?: string): string[] {
   );
 }
 
+export function issuerSlug(issuer: string): string {
+  return issuer
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 export function cardPagePath(locale: Locale, slug?: string): string {
   return localePath(locale, slug ? `/cards/${slug}` : "/cards");
 }
 
 export function cardPageUrl(locale: Locale, slug?: string): string {
   return `${SITE}${cardPagePath(locale, slug)}`;
+}
+
+export function tagPagePath(locale: Locale, tagId: string): string {
+  return localePath(locale, `/cards/tag/${tagId}`);
+}
+
+export function tagPageUrl(locale: Locale, tagId: string): string {
+  return `${SITE}${tagPagePath(locale, tagId)}`;
+}
+
+export function issuerPagePath(locale: Locale, issuer: string): string {
+  return localePath(locale, `/cards/issuer/${issuerSlug(issuer)}`);
+}
+
+export function issuerPageUrl(locale: Locale, issuer: string): string {
+  return `${SITE}${issuerPagePath(locale, issuer)}`;
+}
+
+export function cardsForTag(tagId: string): CatalogCard[] {
+  return catalog.cards
+    .filter((card) =>
+      card.rates.some(
+        (rate) =>
+          openOnSnapshot(rate.effectiveFrom, rate.effectiveTo) &&
+          rate.tags.some((t) => t.id === tagId),
+      ),
+    )
+    .sort((a, b) => a.issuer.localeCompare(b.issuer) || a.name.localeCompare(b.name));
+}
+
+export function cardsForIssuer(issuer: string): CatalogCard[] {
+  return catalog.cards.filter((card) => card.issuer === issuer);
 }
 
 export function openOnSnapshot(from: string | null, to: string | null): boolean {

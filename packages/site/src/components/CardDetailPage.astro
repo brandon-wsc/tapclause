@@ -4,10 +4,20 @@ import SiteHeader from "./SiteHeader.astro";
 import {
   cardPagePath,
   catalog,
+  issuerPagePath,
   openOnSnapshot,
+  tagPagePath,
   type CardTerm,
   type CatalogCard,
 } from "../data/catalog";
+import {
+  annualFeeDisplay,
+  displayAliases,
+  formatNetwork,
+  formatShownRate,
+  minSpendLine,
+  termSummaryLines,
+} from "../data/cardRows";
 import { cardDetailJsonLd } from "../data/jsonld";
 import { links } from "../data/links";
 import { type Locale, localePath, t } from "../i18n";
@@ -23,7 +33,7 @@ const ui = t(locale);
 const cd = ui.cardDetail;
 const home = localePath(locale);
 const cardsHome = cardPagePath(locale);
-const networkLabel = card.network.toUpperCase();
+const networkLabel = formatNetwork(card.network);
 const title = `${card.name} — ${cd.metaTitleSuffix}`;
 const description = cd.metaDescription
   .replace("{name}", card.name)
@@ -32,9 +42,8 @@ const description = cd.metaDescription
 const siblingCards = catalog.cards.filter(
   (c) => c.issuer === card.issuer && c.id !== card.id,
 );
+const visibleAliases = displayAliases(card);
 
-const waiverMap = cd.waiverPolicies as Record<string, string | undefined>;
-const periodMap = cd.periods as Record<string, string | undefined>;
 const scopeMap = cd.ccyScopes as Record<string, string | undefined>;
 const termKindMap = cd.termKinds as Record<string, string | undefined>;
 const tagLabelMap = cd.tagLabels as Record<string, string | undefined>;
@@ -42,20 +51,6 @@ const tagLabelMap = cd.tagLabels as Record<string, string | undefined>;
 const activeRates = card.rates.filter((rate) => openOnSnapshot(rate.effectiveFrom, rate.effectiveTo));
 const openTerms = card.terms.filter((term) => openOnSnapshot(term.effectiveFrom, term.effectiveTo));
 
-function formatShownRate(value: number, unit: string): string {
-  if (unit === "percent") return `${value}%`;
-  const template = cd.rateUnits[unit as keyof typeof cd.rateUnits];
-  if (template) return template.replace("{value}", String(value));
-  return `${value} ${unit}`;
-}
-
-function minSpendLine(term: CardTerm): string | null {
-  if (term.kind !== "min_spend" || term.thresholdHkd === null) return null;
-  const amount = term.thresholdHkd.toLocaleString("en-US");
-  const period = term.period ? periodMap[term.period] : undefined;
-  if (period) return cd.minSpendPeriod.replace("{amount}", amount).replace("{period}", period);
-  return cd.minSpendSummary.replace("{amount}", amount);
-}
 
 const termById = new Map(card.terms.map((term) => [term.id, term]));
 const primaryFee = card.fees[0] ?? null;
@@ -74,31 +69,7 @@ function renderValidity(to: string | null): string {
 }
 
 function rateCatchLine(linked: CardTerm[]): string[] {
-  const parts: string[] = [];
-  for (const term of linked) {
-    if (term.capHkd !== null) {
-      const cap = term.capHkd.toLocaleString("en-US");
-      const period = term.period ? periodMap[term.period] : undefined;
-      parts.push(
-        period
-          ? cd.capSummary.replace("{cap}", cap).replace("{period}", period)
-          : cd.capNoPeriod.replace("{cap}", cap),
-      );
-    }
-    const spend = minSpendLine(term);
-    if (spend) parts.push(spend);
-    if (term.kind === "merchant_list" || term.kind === "registration_required") {
-      parts.push(
-        term.kind === "registration_required" && term.registerBy
-          ? cd.registerBySummary.replace("{date}", term.registerBy)
-          : (termKindMap[term.kind] ?? term.kind),
-      );
-    }
-    if (term.kind === "geo" || term.kind === "channel") {
-      parts.push(termKindMap[term.kind] ?? term.kind);
-    }
-  }
-  return [...new Set(parts)];
+  return [...new Set(linked.flatMap((term) => termSummaryLines(locale, term)))];
 }
 
 function rateKeyNote(linked: CardTerm[]): string | null {
@@ -117,15 +88,11 @@ interface CatchRow {
 
 const catchRows: CatchRow[] = [];
 
-if (primaryFee) {
-  const feeAmount =
-    primaryFee.feeHkd === null
-      ? cd.feeUnknown
-      : `HK$${primaryFee.feeHkd.toLocaleString("en-US")}`;
-  const waiver = waiverMap[primaryFee.waiverPolicy] ?? primaryFee.waiverPolicy;
+const primaryFeeDisplay = annualFeeDisplay(locale, primaryFee);
+if (primaryFeeDisplay) {
   catchRows.push({
     label: cd.annualFeeLabel,
-    value: `${feeAmount} · ${waiver}`,
+    value: `${primaryFeeDisplay.amount} · ${primaryFeeDisplay.waiver}`,
   });
 }
 
@@ -137,7 +104,7 @@ for (const term of openTerms.filter((t) => t.kind === "fx_fee")) {
 
 for (const kind of ["registration_required", "min_spend", "eligibility", "exclusion"] as const) {
   for (const match of openTerms.filter((t) => t.kind === kind)) {
-    const spend = minSpendLine(match);
+    const spend = minSpendLine(locale, match);
     let value: string;
     if (spend) {
       value = spend;
@@ -200,8 +167,11 @@ function sourceLabel(url: string): string {
         </div>
 
         <header class="card-hero">
-          <p class="card-issuer-line">{card.issuer} · {networkLabel}</p>
+          <p class="card-issuer-line"><a href={issuerPagePath(locale, card.issuer)}>{card.issuer}</a> · {networkLabel}</p>
           <h1>{card.name}</h1>
+          {visibleAliases.length > 0 && (
+            <p class="card-aliases"><span>{cd.aliasesLabel}</span>{visibleAliases.join(" · ")}</p>
+          )}
           <p class="lede">
             {cd.heroNote.replace("{date}", card.lastVerifiedAt).replace("{issuer}", card.issuer)}
           </p>
@@ -224,14 +194,19 @@ function sourceLabel(url: string): string {
                     return (
                       <li class="card-rate-row">
                         <div class="card-rate-figure">
-                          {formatShownRate(rate.value, rate.unit)}
+                          {formatShownRate(locale, rate.value, rate.unit)}
                         </div>
                         <div class="card-rate-body">
                           <div class="card-rate-head">
                             <h3>
                               {
                                 rate.tags.length > 0
-                                  ? rate.tags.map((tag) => tagLabelMap[tag.id] ?? tag.label).join(" · ")
+                                  ? rate.tags.map((tag, idx) => (
+                                      <>
+                                        {idx > 0 && " · "}
+                                        <a href={tagPagePath(locale, tag.id)}>{tagLabelMap[tag.id] ?? tag.label}</a>
+                                      </>
+                                    ))
                                   : cd.generalTag
                               }
                             </h3>

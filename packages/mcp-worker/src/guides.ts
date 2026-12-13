@@ -1,9 +1,14 @@
 import annualFeesWaivers from "../../../skills/tapclause/references/annual-fees-waivers.md";
+import billsTaxInsurance from "../../../skills/tapclause/references/bills-tax-insurance.md";
+import hkEverydayMccTraps from "../../../skills/tapclause/references/hk-everyday-mcc-traps.md";
 import issuerConventions from "../../../skills/tapclause/references/issuer-conventions.md";
+import japanAndOtaBooking from "../../../skills/tapclause/references/japan-and-ota-booking.md";
+import northboundMainlandSpend from "../../../skills/tapclause/references/northbound-mainland-spend.md";
 import postingCapsWindows from "../../../skills/tapclause/references/posting-caps-windows.md";
 import rewardCurrencies from "../../../skills/tapclause/references/reward-currencies.md";
 import settlementAndFx from "../../../skills/tapclause/references/settlement-and-fx.md";
 import walletsAndMcc from "../../../skills/tapclause/references/wallets-and-mcc.md";
+import welcomeOffersCoolingOff from "../../../skills/tapclause/references/welcome-offers-cooling-off.md";
 
 const GUIDE_BASE_URL = "https://tapclause.com/guides";
 const GUIDE_NOTE =
@@ -30,11 +35,16 @@ export type GetGuideResult =
 
 const RAW_GUIDES: Record<string, string> = {
   "annual-fees-waivers": annualFeesWaivers,
+  "bills-tax-insurance": billsTaxInsurance,
+  "hk-everyday-mcc-traps": hkEverydayMccTraps,
   "issuer-conventions": issuerConventions,
+  "japan-and-ota-booking": japanAndOtaBooking,
+  "northbound-mainland-spend": northboundMainlandSpend,
   "posting-caps-windows": postingCapsWindows,
   "reward-currencies": rewardCurrencies,
   "settlement-and-fx": settlementAndFx,
   "wallets-and-mcc": walletsAndMcc,
+  "welcome-offers-cooling-off": welcomeOffersCoolingOff,
 };
 
 function parseInlineList(value: string): string[] {

@@ -123,6 +123,7 @@ export const zhHK = {
     metaDescription:
       "{name}（{issuer}）嘅香港信用卡事實表：回贈比率、簽賬上限、年費豁免、外幣手續費同唔計嘅簽賬，連官方來源，冇聯盟推廣。",
     heroNote: "對到 {date}，跟 {issuer} 官方條款核過。TapClause 只提供事實，唔做排名。",
+    aliasesLabel: "常見稱呼：",
     verifiedLabel: "核實日期",
     ratesHeading: "呢張卡點賺回贈",
     generalTag: "一般簽賬",
@@ -201,11 +202,34 @@ export const zhHK = {
     agentMcpLabel: "Remote MCP",
     agentMdLabel: "Markdown 事實表",
     sourcesHeading: "官方條款來源同細則原文",
-    sourcesNote: "所有數字都係跟發卡行公開頁面同條款文件對過。信用卡條款隨時更新，簽大額前記得同發卡行確認。",
+    sourcesNote: "所有數字都係根據發卡行公開頁面同條款文件整理。信用卡條款隨時更新，簽大額前記得同發卡行確認。",
     fullClausesToggle: "展開全部 {n} 條條款原文（英文）",
     sourceLink: "官方條款",
     moreFromIssuer: "{issuer} 其他卡",
     allCardsLink: "睇晒全部覆蓋嘅卡 →",
+    searchPlaceholder: "搜尋卡名或銀行…",
+    allTagsLabel: "全部",
+    noMatch: "搵唔到符合條件嘅信用卡，試下轉其他關鍵字或分類。",
+    matchCount: "顯示 {n} 張卡",
+  },
+  cardsFacet: {
+    tagMetaTitle: "{tag}信用卡回贈與條款事實 — TapClause",
+    tagMetaDescription:
+      "香港{tag}信用卡嘅回贈比率、上限、最低簽賬同官方條款來源一覽。只列事實，唔做排名。",
+    tagHeading: "{tag}信用卡",
+    tagLede:
+      "以下係 TapClause 目前收錄有 {tag} 類別回贈嘅香港信用卡，按發卡行同卡名排列。只列公開條款事實，唔代表推薦或排名。",
+    issuerMetaTitle: "{issuer} 信用卡回贈、上限與年費條款 — TapClause",
+    issuerMetaDescription:
+      "{issuer} 香港信用卡事實一覽：回贈比率、簽賬分類、年費豁免政策同官方條款來源。只列事實，唔做排名。",
+    issuerHeading: "{issuer} 信用卡",
+    issuerLede:
+      "以下係 TapClause 目前收錄由 {issuer} 發行嘅香港信用卡，只列公開條款事實，唔代表推薦或排名。",
+    colTagRate: "回贈率",
+    colCatch: "主要條件",
+    otherTagsHeading: "其他簽賬分類",
+    otherIssuersHeading: "其他發卡行",
+    noCards: "呢個分類暫時未有收錄卡種。",
   },
   faq: {
     metaTitle: "常見問題 — TapClause",
@@ -225,11 +249,11 @@ export const zhHK = {
       },
       {
         q: "啲數字準唔準？",
-        a: "TapClause v1.4.0 出咗。大部分數字已經核實——每條都附發卡行條款連結同最後核實日期；未核實嘅會標明係示範數據。大額簽賬前，記得同發卡行確認。",
+        a: "大部分數字已經核實——每條已核實嘅紀錄都附發卡行條款連結同最後核實日期；未核實嘅會標明係示範數據。大額簽賬前，記得同發卡行確認。",
       },
       {
         q: "邊啲 AI 助手用得？",
-        a: "最建議同時裝 skill 同 MCP（例如 Claude、Cursor）。如果助手唔支援本地 skill，淨接 MCP 網址一樣用得，連內置嘅香港信用卡指南都查到；連 MCP 都冇嘅助手，只要識讀網址同發 HTTP request，都可以照 skill.md 入面嘅方法用。",
+        a: "Claude、ChatGPT、Cursor 等支援 MCP 連線或讀取網址嘅 AI 助手都用得。最簡單係喺主頁複製設定指令直接貼俾助手，或者喺助手設定加入連線網址。",
       },
       {
         q: "資料點樣更新？",
@@ -241,26 +265,70 @@ export const zhHK = {
       },
       {
         q: "TapClause 同發卡行有冇關係？",
-        a: "冇。TapClause 係開源項目，同任何發卡行都冇隸屬、合作或者贊助關係。卡名同發卡行名只係用嚟描述事實，最終條款以發卡行為準。",
+        a: "冇。TapClause 係獨立開源項目，同任何發卡行都冇隸屬、合作或者贊助關係，最終條款以發卡行官方公佈為準。",
+      },
+      {
+        q: "TapClause 有冇公開嘅香港信用卡 API 或者數據集（Dataset）？",
+        a: "有。POST https://tapclause.com/mcp 係公開、免註冊、無狀態嘅 Streamable HTTP MCP 端點，亦可以直接當普通 JSON-RPC HTTP API 呼叫。如果你想睇本地開發用嘅 SQL 快照，GitHub 上有 MIT 授權嘅 seed/seed.sql（只供開發參考，並非即時資料來源）。",
+      },
+      {
+        q: "冇裝 MCP client 可唔可以用 curl、Python 或自訂 Agent 接駁 TapClause？",
+        a: "可以。/mcp 係無狀態 HTTP 端點，唔需要 initialize handshake，用 curl、Python 或伺服器端 runtime POST JSON-RPC 就可以拎到結構化結果；由瀏覽器頁面發出（本機 loopback 開發除外）嘅請求會被拒絕。詳細範例可以睇開發者指南（/developers）。",
       },
     ],
   },
   manual: {
     eyebrow: "開始使用",
     heading: "手動設定",
-    sub: "兩樣都裝最好；淨係用到 MCP 都可以直接連，冇 MCP 先照 skill.md 行 HTTP。",
-    skillTitle: "Skill（建議加裝）",
-    skillBody: "教你嘅 AI 助手答之前要查咩、點避伏。存做 skills 目錄入面嘅 tapclause/SKILL.md。",
-    mcpTitle: "資料連線（MCP）",
-    mcpBody: "公開，唔使 key。淨接呢條網址都查到條款同內置嘅香港信用卡指南。",
+    sub: "最簡單係複製上面段指令直接貼俾你嘅 AI 助手；如果想喺助手設定手動加連線，直接貼下面條網址就得。",
+    skillTitle: "方法一：俾助手讀設定說明",
+    skillBody: "支援讀取網址嘅 AI 助手（例如 ChatGPT、Claude），可以直接叫佢睇呢條連結嚟查卡。",
+    mcpTitle: "方法二：貼上連線網址（MCP）",
+    mcpBody: "公開、免註冊，貼落支援 MCP 嘅 AI 助手設定就用得。",
+    jsonToggle: "進階／CLI 設定（JSON）",
   },
   footer: {
-    note: "信用卡條款成日變，大額消費前記得同發卡行確認。TapClause 同任何發卡行都冇關係，卡名只係用嚟描述事實。",
+    note: "信用卡條款成日變，大額消費前記得同發卡行確認。TapClause 係獨立開源項目，同任何發卡行都冇隸屬或合作關係。",
     cards: "覆蓋卡表",
     guides: "信用卡指南",
     faq: "常見問題",
-    llms: "llms.txt",
-    skill: "skill.md",
+    developers: "開發者 / MCP API",
+  },
+  developers: {
+    metaTitle: "香港信用卡 MCP Server 與無狀態 HTTP API — TapClause 開發者指南",
+    metaDescription:
+      "免費、免 auth、無狀態嘅香港信用卡事實 MCP Server 同 JSON-RPC HTTP API。支援 Claude Desktop、Cursor、VS Code、curl 與伺服器端 runtime，只提供核實條款事實，唔做排名。",
+    eyebrow: "開發者 / MCP API",
+    heading: "香港信用卡 MCP Server 與 HTTP API",
+    lede: "POST https://tapclause.com/mcp 係公開、免註冊、無狀態（stateless）嘅 Streamable HTTP MCP 端點。支援任何 MCP client，亦可以直接用普通 HTTP（curl／伺服器端 fetch）呼叫，拎取核實過嘅香港信用卡回贈率、上限、年費同排除條款。",
+    connectHeading: "快速接駁（免 API Key）",
+    mcpClientTitle: "MCP Client 設定（Claude Desktop／Cursor／VS Code／Windsurf）",
+    mcpClientNote: "貼入支援 Streamable HTTP 嘅 MCP client 設定檔就用得，唔使申請 key 或登入。",
+    rawHttpTitle: "直接用 Raw HTTP（curl — 唔使 MCP Client）",
+    rawHttpNote: "端點無狀態，唔使 initialize handshake。Header 必須同時帶 application/json 同 text/event-stream；回應係單一 SSE data: 行，parse 入面嘅 result.structuredContent 就係結構化結果。由瀏覽器頁面發出嘅請求會被拒絕（本機 loopback 開發除外），所以要喺 curl 或伺服器端 runtime 呼叫，唔好喺瀏覽器頁面直接 fetch。",
+    fetchTitle: "JavaScript / TypeScript（fetch）",
+    toolsHeading: "MCP 工具一覽",
+    toolsNote: "以下工具清單由 skills/tapclause/SKILL.md 單一來源自動生成。列表工具只回傳精簡頁面並支援 limit；再用 get_card / get_term 按 id 跟進，唔會一次過回傳整個目錄。",
+    colTool: "工具名稱",
+    colWhen: "用途",
+    colArgs: "主要參數",
+    discoveryHeading: "機器發現端點與資料快照",
+    discoveryNote: "TapClause 嘅即時事實存喺 Cloudflare D1，經人手審批更新；以下端點方便 AI Agent 自動發現，GitHub 亦提供 MIT 開發快照。",
+    seedNote: "GitHub 上嘅 seed/seed.sql 係從生產環境匯出嘅開發快照（dev snapshot），並非即時資料來源（live source of truth）；生產查詢請直接呼叫 /mcp。",
+    boundariesHeading: "邊界與公平使用（Fair Use）",
+    boundariesItems: [
+      "只提供事實，唔做排名：所有工具只回傳結構化條款同假設下嘅計算結果，邊張卡最抵由呼叫方（Caller）決定。",
+      "唔收個人資料：冇登入、冇銀包狀態，請勿傳入卡號或交易紀錄。",
+      "公平使用與無 SLA：公開免費服務設有盡力式（best-effort）每 IP 頻率限制，唔提供商業 SLA；高用量整合請自行快取或透過 MIT 原始碼自建。",
+    ],
+    linkMcp: "Remote MCP / HTTP 端點",
+    linkServerCard: "MCP Server Card（JSON）",
+    linkSkill: "Agent Skill（SKILL.md）",
+    linkLlms: "llms.txt（精簡索引）",
+    linkLlmsFull: "llms-full.txt（完整上下文）",
+    linkContract: "完整 API 合約與錯誤碼（contract.md）",
+    linkServerJson: "MCP Registry Manifest（server.json）",
+    linkSeedSql: "開發快照（seed/seed.sql — MIT）",
   },
   guides: {
     metaTitle: "香港信用卡規則指南 — TapClause",
@@ -268,21 +336,22 @@ export const zhHK = {
       "香港信用卡回贈同條款實戰指南：海外港幣交易費（CBF）同 DCC、Apple Pay／AlipayHK／PayMe 同 MCC、獎賞錢與里數換算、入賬日與回贈上限、發卡行慣例、年費豁免。零聯盟推廣。",
     eyebrow: "指南",
     heading: "香港信用卡規則指南",
-    lede: "整理晒香港各間銀行最易中伏嘅共通玩法——由海外港幣手續費（CBF）、電子錢包 MCC、入賬日同上限，到積分里數同年費豁免。零聯盟推廣，同 TapClause 嘅 get_guide MCP 工具用同一份資料源。",
+    lede: "整理晒香港各間銀行最易中伏嘅共通玩法——由海外港幣手續費（CBF）、電子錢包 MCC、入賬日同上限，到積分里數同年費豁免，零聯盟推廣。",
     reviewedLabel: "核實日期",
-    rawMarkdownLabel: "原始 Markdown",
     faqHeading: "香港人最常問",
     referenceHeading: "完整規則參考（英文原文）",
-    referenceNote: "以下係 TapClause 內置嘅完整英文條款機制參考，方便核對銀行英文 T&C 原文同工具欄位。",
+    referenceNote: "以下係 TapClause 內置嘅完整英文條款機制參考，方便核對銀行英文 T&C 原文。",
+    referenceToggle: "展開完整規則參考",
     moreHeading: "更多香港信用卡指南",
     mcpCallout: {
       heading: "要按你手上嘅卡即時查最新條款同計回贈？",
-      body: "呢頁講嘅係香港市場共通規則，唔係逐張卡嘅即時回贈數字（資料快照截至 {date}）。如果你或你嘅 AI 助手要按你銀包入面嘅卡並排計數、查上限同排除細則，可以直接接免費、免認證嘅 TapClause Remote MCP。",
-      endpointLabel: "MCP 端點",
-      toolsLabel: "常用工具",
+      body: "呢頁講嘅係香港市場共通規則，唔係逐張卡嘅即時回贈數字（資料截至 {date}）。如果你想按銀包入面嘅卡並排計數、查上限同排除細則，可以直接接免費、免認證嘅 TapClause 俾你嘅 AI 助手用。",
+      endpointLabel: "連線網址",
+      toolsLabel: "即時工具",
       skillLabel: "Skill 說明",
       serverCardLabel: "MCP Server Card",
       llmsLabel: "llms.txt",
+      setupCta: "1 分鐘設定你嘅 AI 助手 →",
     },
     items: {
       "settlement-and-fx": {
@@ -396,6 +465,101 @@ export const zhHK = {
           {
             q: "為免年費而剪卡前有咩要注意？",
             a: "剪卡前要檢查清楚張卡有冇未用完嘅積分／獎賞錢／現金回贈、未完成嘅分期付款、自動轉賬，以及迎新獎賞嘅持有期（clawback 條款），避免剪卡後被銀行扣回迎新禮品價值。",
+          },
+        ],
+      },
+      "welcome-offers-cooling-off": {
+        title: "香港信用卡迎新優惠、冷河期（過冷河）同合資格簽賬防伏指南",
+        summary:
+          "拆解香港信用卡迎新 T&C 嘅共通結構：新客戶（全行 vs 單卡）同冷河期起計點、八達通／電子錢包／保費／繳費排除項、批核日計時同提早剪卡扣回（clawback）。",
+        faqs: [
+          {
+            q: "「過冷河」係點計？由剪卡嗰日定批核嗰日開始計？",
+            a: "各間銀行規定唔同，常見會以「申請日」或「批核日」反推過去指定月數內有冇持有該行（或該卡）主卡，而取消起計點通常以銀行正式完成取消確認日為準，唔係你打電話申請剪卡嗰日。申請前一定要核對該次推廣嘅官方迎新條款。",
+          },
+          {
+            q: "迎新「合資格簽賬」通常唔包邊類交易？",
+            a: "大部分香港信用卡迎新條款都會排除電子錢包轉賬或增值（PayMe、AlipayHK、WeChat Pay HK）、八達通自動增值（AAVS）與手動增值、網上銀行繳費、交稅、保費、現金透支、以及退款或未入賬交易。",
+          },
+          {
+            q: "TapClause 有冇收錄各張卡嘅即時迎新禮品同冷河期月數？",
+            a: "冇。TapClause D1 只收錄日常簽賬回贈比率、上限、排除條款同年費政策，唔收錄易變嘅即時迎新推廣表；本指南只提供通用防伏檢查清單，具體金額與月數請以發卡行最新迎新 T&C 為準。",
+          },
+        ],
+      },
+      "northbound-mainland-spend": {
+        title: "北上消費信用卡攻略：AlipayHK、內地支付寶／微信綁卡與銀聯雙幣卡結算規則",
+        summary:
+          "拆解香港人北上消費 4 種付款路徑嘅結算貨幣、手續費疊加同回贈分類：AlipayHK／WeChat Pay HK 跨境、內地版綁香港 Visa／Mastercard、銀聯雙幣卡人民幣直扣，同美團／高鐵伏位。",
+        faqs: [
+          {
+            q: "北上用 AlipayHK 或 WeChat Pay HK 掃碼，計唔計「海外簽賬」或「外幣簽賬」？",
+            a: "通常唔計。香港版電子錢包會先喺錢包內將人民幣兌成港幣，再向香港信用卡扣本地港幣（local_hkd）電子錢包簽賬，唔會觸發外幣簽賬（non_hkd）回贈，部分卡更可能將電子錢包排除於基本回贈之外。",
+          },
+          {
+            q: "內地版支付寶／微信支付綁香港 Visa 或 Mastercard 有咩手續費伏位？",
+            a: "單筆簽賬超過內地平台免手續費門檻時，平台可能會收取外卡服務費（常見約 3%，以 App 實時顯示為準），同時香港發卡行亦會按人民幣外幣結算收取外幣交易手續費（fx_fee），兩重收費疊加隨時大過回贈。",
+          },
+          {
+            q: "北上用銀聯雙幣卡同 Visa／Mastercard 有咩最大分別？",
+            a: "銀聯雙幣卡喺內地以人民幣結算時會直接入人民幣戶口，一般唔收外幣兌換手續費，亦避開 Visa／Mastercard 嘅港幣跨境費；但要留意人民幣戶口需另行以人民幣或指定渠道還款，同埋各卡對人民幣簽賬嘅上限條款。",
+          },
+        ],
+      },
+      "japan-and-ota-booking": {
+        title: "日本旅行、Suica 增值同旅遊平台（Agoda／Trip.com／Klook）簽賬規則與 CBF 陷阱",
+        summary:
+          "拆解香港人去日本旅行同喺海外 OTA 訂機票酒店嘅簽賬機制：實體碌卡 vs Apple Pay Suica／PASMO／ICOCA 增值、PayPay（AlipayHK／八達通 App）跨境、日本退稅匯差，同 OTA 港幣結算 CBF 伏位。",
+        faqs: [
+          {
+            q: "喺香港或日本用 Apple Pay 增值 Suica／PASMO／ICOCA，計實體海外定網上簽賬？",
+            a: "Suica／PASMO／ICOCA 屬於手機 App 內日圓增值（non_hkd），唔係實體店海外 POS 簽賬。唔同銀行分類差異好大：有啲當外幣網購或日本簽賬，亦有銀行歸類為交通／電子錢包增值而排除回贈，碌之前要查清楚該卡嘅 channel 同 exclusion 條款。",
+          },
+          {
+            q: "喺 Agoda、Booking.com、Trip.com 或 Klook 用港幣俾錢，點解都會中手續費？",
+            a: "呢類海外旅遊平台好多時商戶收單行註冊喺香港以外，就算揀港幣結算，喺 Visa／Mastercard 系統入面都屬於「海外商戶港幣簽賬（hkd_outside_hk）」，除咗可能觸發跨境港幣交易費（CBF，常見約 1%），亦因為唔係外幣結算而食唔到外幣回贈。",
+          },
+          {
+            q: "日本用 PayPay 二維碼（經 AlipayHK 或八達通 App）俾錢，計唔計日本外幣簽賬回贈？",
+            a: "唔計。經 AlipayHK 掃 PayPay 會先兌成港幣再扣信用卡本地電子錢包；經八達通 App（八達通銀包或手機八達通）掃 PayPay 則係扣港幣八達通餘額，信用卡回贈只取決於上游增值（如 AAVS／手機八達通增值）條款——兩者都唔屬於日圓外幣（non_hkd）簽賬。",
+          },
+        ],
+      },
+      "bills-tax-insurance": {
+        title: "香港信用卡交稅、交保費、水電煤、學費與交租平台繳費規則",
+        summary:
+          "拆解同一張賬單用 4 種渠道（網上銀行繳費、商戶官網直碌、信用卡自動轉賬、第三方交租／繳費平台）嘅分類差異，同交稅、保費、醫療、商戶免息分期嘅常見排除伏位。",
+        faqs: [
+          {
+            q: "用網上銀行繳費（e-banking）交稅、交保費或水電煤，點解通常冇回贈？",
+            a: "網上銀行繳費行銀行內部繳費渠道而非一般零售簽賬，大多數信用卡都會將佢排除於基本回贈同迎新簽賬之外；除非該卡設有指定繳費回贈，或者銀行推出要額外登記嘅季節性交稅推廣。",
+          },
+          {
+            q: "喺保險公司官網直接碌卡交保費，同經銀行 e-banking 交保費有咩分別？",
+            a: "官網直碌會傳遞保險商戶嘅 MCC，而 e-banking 屬於銀行繳費渠道。不過好多銀行亦會直接按保險 MCC 排除或另設較低上限，首年保費、續保同儲蓄／投資相連保單嘅處理亦可能唔同，交費前要核對該卡嘅 mcc 同 exclusion 條款。",
+          },
+          {
+            q: "經第三方平台（如 KeyChain Pay、RentSmart）用信用卡交租，點計有冇著數？",
+            a: "第三方交租平台會收取百分比服務費，而且交易會以平台或物業管理相關 MCC 入賬。計淨回報時一定要先扣除平台實時手續費，並核對發卡行有冇將該類平台或繳費 MCC 排除於回贈之外。",
+          },
+        ],
+      },
+      "hk-everyday-mcc-traps": {
+        title: "香港日常消費 MCC 灰區：外賣平台、酒店餐廳、百貨超市與網購超市陷阱",
+        summary:
+          "拆解香港最常中伏嘅日常商戶分類邊界：KeeTa／Foodpanda 外賣計網購定餐飲、酒店餐廳／餅店／快餐餐飲排除、SOGO／一田／AEON 百貨內超市、HKTVmall／PNS 網購超市，同 Apple Store 預授權。",
+        faqs: [
+          {
+            q: "喺 KeeTa 或 Foodpanda 叫外賣，計「網上簽賬」定「餐飲簽賬」？",
+            a: "唔同發卡行分類唔同：有啲按網上簽賬計、有啲按餐飲計，亦有銀行排除特定外賣平台或經電子錢包（如 AlipayHK）付款嘅交易；同時要留意平台結算地有冇機會觸發海外港幣（hkd_outside_hk）手續費。",
+          },
+          {
+            q: "點解喺酒店餐廳食飯、或者買餅／快餐，有時食唔到信用卡餐飲回贈？",
+            a: "酒店內餐廳嘅終端機好多時沿用酒店住宿 MCC 而非獨立食肆 MCC，而餅店、快餐同酒樓宴會亦常見被銀行列明排除於餐飲額外回贈之外。碌之前要睇清楚該卡餐飲條款嘅 mcc 同 exclusion 細節。",
+          },
+          {
+            q: "去 SOGO、一田、AEON 超市或者 HKTVmall／PNS 網購，計唔計超市回贈？",
+            a: "百貨公司內設超市成日以百貨公司 MCC 入賬，未必命中純超市 MCC 條件；而 HKTVmall、PNS 等網購超市則視乎銀行將佢歸類為網上簽賬、超市定指定商戶白名單（merchant_list），建議用 TapClause 帶埋商戶名查清楚。",
           },
         ],
       },

@@ -1,7 +1,7 @@
 ---
 import { catalog, toolNames } from "../data/catalog";
 import { links } from "../data/links";
-import { type Locale, t } from "../i18n";
+import { type Locale, localePath, t } from "../i18n";
 
 interface Props {
   locale: Locale;
@@ -12,6 +12,7 @@ interface Props {
 const { locale, wide = false, guideSlug } = Astro.props;
 const ui = t(locale);
 const mcpBody = ui.guides.mcpCallout.body.replace("{date}", catalog.seedAsOf || "—");
+const setupUrl = `${localePath(locale, "/")}#manual`;
 const tools = toolNames(guideSlug);
 ---
 
@@ -25,7 +26,16 @@ const tools = toolNames(guideSlug);
     </div>
     <div>
       <dt>{ui.guides.mcpCallout.toolsLabel}</dt>
-      <dd>{tools.map((tool, i) => (<>{i > 0 ? " · " : ""}<code>{tool}</code></>))}</dd>
+      <dd>
+        {
+          tools.map((tool, i) => (
+            <>
+              {i > 0 ? " · " : ""}
+              <code>{tool}</code>
+            </>
+          ))
+        }
+      </dd>
     </div>
   </dl>
   <div class="guide-mcp-links">
@@ -33,5 +43,8 @@ const tools = toolNames(guideSlug);
     <a href={links.serverCard}>{ui.guides.mcpCallout.serverCardLabel}</a>
     <a href={links.llms}>{ui.guides.mcpCallout.llmsLabel}</a>
   </div>
+  <p class="guide-mcp-cta">
+    <a href={setupUrl}>{ui.guides.mcpCallout.setupCta}</a>
+  </p>
   <slot />
 </aside>
