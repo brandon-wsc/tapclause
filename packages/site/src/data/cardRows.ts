@@ -14,6 +14,10 @@ export function formatNetwork(network: string): string {
   return network.toUpperCase().split("/").join(" / ");
 }
 
+export function displayAliases(card: CatalogCard): string[] {
+  return card.aliases.filter((alias) => alias.toLowerCase() !== card.name.toLowerCase());
+}
+
 export function annualFeeDisplay(
   locale: Locale,
   fee: AnnualFee | null,

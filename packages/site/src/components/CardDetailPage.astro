@@ -12,6 +12,7 @@ import {
 } from "../data/catalog";
 import {
   annualFeeDisplay,
+  displayAliases,
   formatNetwork,
   formatShownRate,
   minSpendLine,
@@ -40,9 +41,7 @@ const description = cd.metaDescription
 const siblingCards = catalog.cards.filter(
   (c) => c.issuer === card.issuer && c.id !== card.id,
 );
-const displayAliases = card.aliases.filter(
-  (alias) => alias.toLowerCase() !== card.name.toLowerCase(),
-);
+const visibleAliases = displayAliases(card);
 
 const scopeMap = cd.ccyScopes as Record<string, string | undefined>;
 const termKindMap = cd.termKinds as Record<string, string | undefined>;
@@ -172,8 +171,8 @@ function sourceLabel(url: string): string {
         <header class="card-hero">
           <p class="card-issuer-line"><a href={issuerPagePath(locale, card.issuer)}>{card.issuer}</a> · {networkLabel}</p>
           <h1>{card.name}</h1>
-          {displayAliases.length > 0 && (
-            <p class="card-aliases"><span>{cd.aliasesLabel}</span>{displayAliases.join(" · ")}</p>
+          {visibleAliases.length > 0 && (
+            <p class="card-aliases"><span>{cd.aliasesLabel}</span>{visibleAliases.join(" · ")}</p>
           )}
           <p class="lede">
             {cd.heroNote.replace("{date}", card.lastVerifiedAt).replace("{issuer}", card.issuer)}

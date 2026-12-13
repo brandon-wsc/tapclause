@@ -25,7 +25,8 @@ async function fetchCss(family, weight, text) {
   return res.text();
 }
 
-const CSS2_TEXT_PARAM_MAX_BYTES = 4000;
+const CSS2_TEXT_PARAM_MAX_ENCODED_LENGTH = 4000;
+const CJK_BLOCK_START = 0x2e80;
 
 function chunkGlyphs(list) {
   const chunks = [];
@@ -33,7 +34,7 @@ function chunkGlyphs(list) {
   let encodedLen = 0;
   for (const ch of list) {
     const len = encodeURIComponent(ch).length;
-    if (current.length > 0 && encodedLen + len > CSS2_TEXT_PARAM_MAX_BYTES) {
+    if (current.length > 0 && encodedLen + len > CSS2_TEXT_PARAM_MAX_ENCODED_LENGTH) {
       chunks.push(current);
       current = [];
       encodedLen = 0;
@@ -64,7 +65,7 @@ function unicodeRange(list) {
 
 const glyphs = glyphUniverse();
 const text = glyphs.join("");
-const latinGlyphs = glyphs.filter((ch) => ch.codePointAt(0) < 0x2e80);
+const latinGlyphs = glyphs.filter((ch) => ch.codePointAt(0) < CJK_BLOCK_START);
 
 mkdirSync(outDir, { recursive: true });
 

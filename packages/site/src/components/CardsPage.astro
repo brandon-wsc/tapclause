@@ -2,7 +2,7 @@
 import McpCallout from "./McpCallout.astro";
 import SiteFooter from "./SiteFooter.astro";
 import SiteHeader from "./SiteHeader.astro";
-import { annualFeeDisplay, formatNetwork } from "../data/cardRows";
+import { annualFeeDisplay, displayAliases, formatNetwork } from "../data/cardRows";
 import { cardPagePath, catalog, type CatalogCard, issuerPagePath, openOnSnapshot, tagPagePath } from "../data/catalog";
 import { cardsIndexJsonLd } from "../data/jsonld";
 import { type Locale, localePath, t } from "../i18n";
@@ -46,7 +46,7 @@ function cardRow(card: CatalogCard) {
   return {
     href: cardPagePath(locale, card.slug),
     name: card.name,
-    aliases: card.aliases,
+    aliases: displayAliases(card),
     issuer: card.issuer,
     network: formatNetwork(card.network),
     tagIds: [...openTagIds],

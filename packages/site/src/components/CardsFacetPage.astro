@@ -58,7 +58,9 @@ const tagLabel = isTag ? (tagLabelMap[tag.id] ?? tag.label) : "";
 const issuerName = issuer ?? "";
 
 const cards = isTag ? cardsForTag(tag.id) : cardsForIssuer(issuerName);
-const path = isTag ? `/cards/tag/${tag.id}` : issuerPagePath(defaultLocale, issuerName);
+const path = isTag
+  ? tagPagePath(defaultLocale, tag.id)
+  : issuerPagePath(defaultLocale, issuerName);
 const title = isTag
   ? cf.tagMetaTitle.replace("{tag}", tagLabel)
   : cf.issuerMetaTitle.replace("{issuer}", issuerName);
