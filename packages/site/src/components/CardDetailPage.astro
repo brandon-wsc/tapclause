@@ -50,9 +50,6 @@ const tagLabelMap = cd.tagLabels as Record<string, string | undefined>;
 const activeRates = card.rates.filter((rate) => openOnSnapshot(rate.effectiveFrom, rate.effectiveTo));
 const openTerms = card.terms.filter((term) => openOnSnapshot(term.effectiveFrom, term.effectiveTo));
 
-function minSpend(term: CardTerm): string | null {
-  return minSpendLine(locale, term);
-}
 
 const termById = new Map(card.terms.map((term) => [term.id, term]));
 const primaryFee = card.fees[0] ?? null;
@@ -106,7 +103,7 @@ for (const term of openTerms.filter((t) => t.kind === "fx_fee")) {
 
 for (const kind of ["registration_required", "min_spend", "eligibility", "exclusion"] as const) {
   for (const match of openTerms.filter((t) => t.kind === kind)) {
-    const spend = minSpend(match);
+    const spend = minSpendLine(locale, match);
     let value: string;
     if (spend) {
       value = spend;
