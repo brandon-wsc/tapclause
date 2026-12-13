@@ -9,7 +9,6 @@ import {
   type CatalogCard,
 } from "../data/catalog";
 import { cardDetailJsonLd } from "../data/jsonld";
-import { links } from "../data/links";
 import { type Locale, localePath, t } from "../i18n";
 import Base from "../layouts/Base.astro";
 
@@ -280,12 +279,6 @@ function sourceLabel(url: string): string {
           </p>
           <p class="card-compare-action">
             <a href={home}>{cd.compareCta}</a>
-          </p>
-          <p class="card-agent-line">
-            {cd.snapshotLag.replace("{id}", card.id)}{" "}
-            {cd.agentNote}{" "}
-            <a href={card.mdUrl}>{cd.agentMdLabel}</a> ·{" "}
-            <a href={links.serverCard}>{cd.agentMcpLabel}</a>
           </p>
         </aside>
 

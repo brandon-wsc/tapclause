@@ -18,8 +18,6 @@ const ui = t(locale);
 const unknownText = ui.demo.unknowns as Record<string, string>;
 const cardNames = ui.demo.cardNames as Record<string, string>;
 const money = (n: number | null) => (n === null ? "—" : `$${n.toFixed(2)}`);
-// score_candidates returns card_id order — the slip sorts by the rebate it
-// calculated, so the table reads the way a person expects.
 const candidates = [...demoScore.candidates].sort(
   (a, b) => (b.calculated_rebate_hkd ?? -Infinity) - (a.calculated_rebate_hkd ?? -Infinity),
 );
@@ -217,7 +215,11 @@ const coverageSummary = ui.coverage.summary
           <div class="manual-card">
             <h3>{ui.manual.mcpTitle}</h3>
             <p>{ui.manual.mcpBody}</p>
-            <pre>{mcpConfig}</pre>
+            <pre>{links.mcp}</pre>
+            <details class="manual-json-toggle">
+              <summary>{ui.manual.jsonToggle}</summary>
+              <pre>{mcpConfig}</pre>
+            </details>
           </div>
         </div>
       </div>
