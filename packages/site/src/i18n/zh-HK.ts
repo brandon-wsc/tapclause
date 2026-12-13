@@ -304,7 +304,7 @@ export const zhHK = {
     rawHttpNote: "端點無狀態，唔使 initialize handshake。Header 必須同時帶 application/json 同 text/event-stream；回應係單一 SSE data: 行，parse 入面嘅 result.structuredContent 就係結構化結果。由瀏覽器頁面發出嘅請求會被拒絕（本機 loopback 開發除外），所以要喺 curl 或伺服器端 runtime 呼叫，唔好喺瀏覽器頁面直接 fetch。",
     fetchTitle: "JavaScript / TypeScript（fetch）",
     toolsHeading: "MCP 工具一覽",
-    toolsNote: "以下工具清單由 skills/tapclause/SKILL.md 單一來源自動生成。所有卡、回贈同條款工具都收過濾參數同 limit，唔會一次過回傳整個目錄。",
+    toolsNote: "以下工具清單由 skills/tapclause/SKILL.md 單一來源自動生成。列表工具只回傳精簡頁面並支援 limit；再用 get_card / get_term 按 id 跟進，唔會一次過回傳整個目錄。",
     colTool: "工具名稱",
     colWhen: "用途",
     colArgs: "主要參數",

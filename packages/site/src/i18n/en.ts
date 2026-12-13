@@ -306,7 +306,7 @@ export const en: UI = {
     rawHttpNote: "The endpoint is stateless — no initialize handshake needed. Send both application/json and text/event-stream in Accept; parse the SSE data: line and read result.structuredContent. Requests from a browser page are rejected unless the origin is loopback (local development), so call it from curl or a server-side runtime.",
     fetchTitle: "JavaScript / TypeScript (fetch)",
     toolsHeading: "MCP tool reference",
-    toolsNote: "Generated from skills/tapclause/SKILL.md (single source of truth). Every card, rate, and term tool takes filters and limit — TapClause never dumps the whole catalog.",
+    toolsNote: "Generated from skills/tapclause/SKILL.md (single source of truth). List tools return compact pages with limit; follow up with get_card / get_term by id — TapClause never dumps the whole catalog.",
     colTool: "Tool",
     colWhen: "Call it when",
     colArgs: "Key args",

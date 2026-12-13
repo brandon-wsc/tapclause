@@ -14,7 +14,7 @@
 1. **Bilingual guide routes matching the site locale convention.**
    - `/guides` and `/guides/<slug>` serve `zh-HK` (default locale, matching `/`), while `/en/guides` and `/en/guides/<slug>` serve `en` (matching `/en`), paired with `hreflang="zh-HK"`, `hreflang="en"`, and `hreflang="x-default"` in both HTML `<head>` and `/sitemap.xml`.
    - `skills/tapclause/references/*.md` remains the single source of truth for the full mechanics reference ([ADR 0037](./0037-domain-guides-sot.md)) — never duplicated in `packages/site`. Localized titles, summaries, and Hong Kong shopping FAQs live in `packages/site/src/i18n/zh-HK.ts` and `en.ts` so `zh-HK` and `en` stay structurally aligned.
-   - Guide detail pages emit `FAQPage` JSON-LD alongside `TechArticle`, `BreadcrumbList`, and `WebAPI` whenever the guide has localized FAQs in the active locale (all six current guides do, in both locales).
+   - Guide detail pages emit `FAQPage` JSON-LD alongside `TechArticle`, `BreadcrumbList`, and `WebAPI` whenever the guide has localized FAQs in the active locale (every current guide does, in both locales).
 2. **Standardized agent-to-MCP discovery across HTML, Markdown, and HTTP headers.**
    - Every public HTML page — everything rendered through `Base.astro`; the noindex `/admin` portal is excepted — includes `<link rel="service-desc" type="application/json" href="/.well-known/mcp/server-card.json" />`.
    - `packages/site/public/_headers` sends RFC 8288 `Link` headers pointing to `/.well-known/mcp/server-card.json` (`rel="service-desc"`) and `/mcp` (`rel="service"`) alongside `/llms.txt` and `/skill.md` across `/`, `/en`, `/cards`, `/en/cards`, `/faq`, `/en/faq`, `/guides`, `/en/guides`, `/guides/*`, and `/en/guides/*`.

@@ -20,7 +20,7 @@ The copy is static. Every glyph the site can render is known at build time, whic
 
 ## Consequences
 
-- First-visit font cost drops from ~1.9 MB across 45 CJK files to ~278 KB across 10 files total (measured on the generated output), and `dist/` drops from 24 MB to ~524 KB, which also cuts deploy upload time.
+- First-visit font cost drops from ~1.9 MB across 45 CJK files to ~528 KB across 13 files total (measured on the generated output at the current glyph count), and `dist/` drops from 24 MB to the low hundreds of KB, which also cuts deploy upload time.
 - Regenerating fonts requires network access to the Google Fonts css2 API. This is a generation-time-only dependency, run when copy changes; the API is undocumented but has been stable for years, and the committed subsets keep building even if it disappears — the cost would be finding a new generation path, not a broken site.
 - Glyph scanning is deliberately over-inclusive (comments, dead copy, the en page in the zh universe and vice versa). The cost is a few KB of extra glyphs; the benefit is that missing a glyph is impossible by construction for anything the sources contain.
 - The admin page is untouched: it never used the webfonts (system font stack), so nothing changes for it.
