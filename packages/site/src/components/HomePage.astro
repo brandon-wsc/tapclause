@@ -17,6 +17,7 @@ const { locale } = Astro.props;
 const ui = t(locale);
 const unknownText = ui.demo.unknowns as Record<string, string>;
 const cardNames = ui.demo.cardNames as Record<string, string>;
+const tagLabels = ui.cardDetail.tagLabels as Record<string, string | undefined>;
 const money = (n: number | null) => (n === null ? "—" : `$${n.toFixed(2)}`);
 const candidates = [...demoScore.candidates].sort(
   (a, b) => (b.calculated_rebate_hkd ?? -Infinity) - (a.calculated_rebate_hkd ?? -Infinity),
@@ -182,7 +183,7 @@ const coverageSummary = ui.coverage.summary
           <p>{coverageSummary} <a class="cov-cta" href={localePath(locale, "/cards")}>{ui.coverage.cta}</a></p>
         </div>
         <div class="cov-tags">
-          {catalog.tags.map((tag) => <span>{tag.label}</span>)}
+          {catalog.tags.map((tag) => <span>{tagLabels[tag.id] ?? tag.label}</span>)}
         </div>
       </div>
     </section>
