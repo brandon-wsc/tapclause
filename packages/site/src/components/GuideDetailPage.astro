@@ -95,7 +95,7 @@ const guidesHome = guidePagePath(locale);
           </details>
         </section>
 
-        <McpCallout locale={locale}>
+        <McpCallout locale={locale} guideSlug={guide.slug}>
           <div class="guide-tags">
             {guide.keywords.map((kw) => <span>{kw}</span>)}
           </div>

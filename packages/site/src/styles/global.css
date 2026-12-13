@@ -341,6 +341,7 @@ html[lang="en"] .eyebrow { font-family: var(--font-mono); font-size: var(--text-
 .guide-mcp-meta > div { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); align-items: baseline; }
 .guide-mcp-meta dt { font: 500 var(--text-xs)/1.4 var(--font-label); color: var(--color-muted); min-width: 7rem; }
 .guide-mcp-meta dd { margin: 0; color: var(--color-ink); overflow-wrap: anywhere; }
+.guide-mcp-links { display: flex; flex-wrap: wrap; gap: var(--space-md); margin-bottom: var(--space-sm); font: 500 var(--text-xs)/1.4 var(--font-mono); }
 .guide-mcp-cta { margin: 0; font-size: var(--text-sm); font-weight: 600; }
 .guide-ref-toggle { margin-top: var(--space-md); }
 .guide-ref-toggle .guide-prose { margin-top: var(--space-md); }

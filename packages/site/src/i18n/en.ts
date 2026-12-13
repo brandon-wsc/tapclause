@@ -147,6 +147,8 @@ export const en: UI = {
     untilWindow: "Until {date}",
     fromWindow: "From {date}",
     windowBoth: "{from} – {to}",
+    snapshotLag:
+      "This page is the exported snapshot and can lag live records. For the current row, call get_card(\"{id}\").",
     noRates: "No active rates recorded in this snapshot.",
     capSummary: "Cap HK${cap} / {period}",
     capNoPeriod: "Cap HK${cap}",
@@ -199,6 +201,9 @@ export const en: UI = {
     compareExampleLabel: "Try asking your AI",
     compareExample: "“Spending $500 here — should I tap {name} or another card in my wallet?”",
     compareCta: "Set up in your AI assistant (1 min) →",
+    agentNote: "For AI agents & developers:",
+    agentMcpLabel: "Remote MCP",
+    agentMdLabel: "Markdown fact sheet",
     sourcesHeading: "Official sources & full T&C notes",
     sourcesNote: "Figures are curated from official issuer pages and T&C documents. Card terms change often — confirm with your issuer before a large spend.",
     fullClausesToggle: "Read all {n} recorded T&C clauses",
@@ -247,7 +252,7 @@ export const en: UI = {
       },
       {
         q: "Are the numbers accurate?",
-        a: "Every record is checked against public issuer terms and includes an official source link and last-verified date. Card terms change often, so confirm with your issuer before a large spend.",
+        a: "Most figures are cited — each verified record links to the issuer's terms with a last-checked date, and anything still unverified is flagged illustrative. Card terms change often, so confirm with your issuer before a large spend.",
       },
       {
         q: "Which AI assistants work with it?",
@@ -345,6 +350,10 @@ export const en: UI = {
       heading: "Need live per-card terms and rebate maths for your wallet?",
       body: "This guide explains Hong Kong market mechanics, not live per-card figures (data as of {date}). Connect your AI assistant to TapClause for free to filter by the cards you hold, check caps and exclusions, and compare scenarios live.",
       endpointLabel: "Connection URL",
+      toolsLabel: "Live tools",
+      skillLabel: "Skill",
+      serverCardLabel: "MCP Server Card",
+      llmsLabel: "llms.txt",
       setupCta: "Set up in your AI assistant (1 min) →",
     },
     items: {
