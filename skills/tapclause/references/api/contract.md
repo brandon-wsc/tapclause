@@ -14,7 +14,7 @@ curl {BASE_URL}/mcp \
        "params":{"name":"list_tags","arguments":{"limit":3}}}'
 ```
 
-Both `accept` entries are required. The response is a single SSE frame: take the `data:` line, `JSON.parse` it, and read `result.structuredContent` (the `content[0].text` echo carries the same payload). Swap `tools/call` for `tools/list` to discover schemas. CORS is open, so a browser `fetch` works too.
+Both `accept` entries are required. The response is a single SSE frame: take the `data:` line, `JSON.parse` it, and read `result.structuredContent` (the `content[0].text` echo carries the same payload). Swap `tools/call` for `tools/list` to discover schemas. Requests carrying an `Origin` header are rejected, so call it from curl or a server-side runtime — a browser page cannot `fetch` this endpoint.
 
 ## Pagination, dates, and strict inputs
 

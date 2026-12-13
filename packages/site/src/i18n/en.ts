@@ -271,7 +271,7 @@ export const en: UI = {
       },
       {
         q: "Can I call TapClause from curl, Python, or a custom agent without an MCP client?",
-        a: "Yes. The /mcp endpoint is stateless HTTP with open CORS and no initialize handshake required. Send a JSON-RPC POST with curl, Python, or browser fetch to get structured facts. See /en/developers for copy-paste examples.",
+        a: "Yes. The /mcp endpoint is stateless HTTP and needs no initialize handshake. Send a JSON-RPC POST with curl, Python, or a Node/edge runtime to get structured facts; requests that carry a browser Origin header are rejected. See /en/developers for copy-paste examples.",
       },
     ],
   },
@@ -295,15 +295,15 @@ export const en: UI = {
   developers: {
     metaTitle: "Hong Kong Credit Card MCP Server & Stateless HTTP API — TapClause",
     metaDescription:
-      "Public, no-auth, stateless Streamable HTTP MCP server and JSON-RPC API for Hong Kong credit-card facts. Works with Claude Desktop, Cursor, VS Code, curl, and browser fetch. Facts only — never rankings.",
+      "Public, no-auth, stateless Streamable HTTP MCP server and JSON-RPC API for Hong Kong credit-card facts. Works with Claude Desktop, Cursor, VS Code, curl, and server-side runtimes. Facts only — never rankings.",
     eyebrow: "Developers / MCP API",
     heading: "Hong Kong Credit Card MCP Server & HTTP API",
-    lede: "POST https://tapclause.com/mcp is a public, no-auth, stateless Streamable HTTP MCP endpoint. Connect any MCP client or call it over plain HTTP (curl / fetch) to retrieve curated Hong Kong credit-card rates, caps, annual fees, and exclusions.",
+    lede: "POST https://tapclause.com/mcp is a public, no-auth, stateless Streamable HTTP MCP endpoint. Connect any MCP client or call it over plain HTTP (curl / server-side fetch) to retrieve curated Hong Kong credit-card rates, caps, annual fees, and exclusions.",
     connectHeading: "Quick connect (no API key)",
     mcpClientTitle: "MCP client config (Claude Desktop / Cursor / VS Code / Windsurf)",
     mcpClientNote: "Paste into any Streamable HTTP MCP client config. No sign-up, no token, no auth headers required.",
     rawHttpTitle: "Raw HTTP with curl (no MCP client required)",
-    rawHttpNote: "The endpoint is stateless — no initialize handshake needed — and CORS is open. Send both application/json and text/event-stream in Accept; parse the SSE data: line and read result.structuredContent.",
+    rawHttpNote: "The endpoint is stateless — no initialize handshake needed. Send both application/json and text/event-stream in Accept; parse the SSE data: line and read result.structuredContent. Requests that carry an Origin header are rejected, so call it from curl or a server-side runtime rather than a browser page.",
     fetchTitle: "JavaScript / TypeScript (fetch)",
     toolsHeading: "MCP tool reference",
     toolsNote: "Generated from skills/tapclause/SKILL.md (single source of truth). Every list tool takes filters and limit — TapClause never dumps the whole catalog.",
