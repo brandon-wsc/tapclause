@@ -1,0 +1,258 @@
+---
+import McpCallout from "./McpCallout.astro";
+import SiteFooter from "./SiteFooter.astro";
+import SiteHeader from "./SiteHeader.astro";
+import {
+  cardPagePath,
+  cardsForIssuer,
+  cardsForTag,
+  catalog,
+  issuerPagePath,
+  openOnSnapshot,
+  tagPagePath,
+  type CardRate,
+  type CardTerm,
+  type CatalogCard,
+  type CatalogTag,
+} from "../data/catalog";
+import { issuerPageJsonLd, tagPageJsonLd } from "../data/jsonld";
+import { type Locale, localePath, t } from "../i18n";
+import Base from "../layouts/Base.astro";
+
+interface Props {
+  locale: Locale;
+  kind: "tag" | "issuer";
+  tag?: CatalogTag;
+  issuer?: string;
+}
+
+const { locale, kind, tag, issuer } = Astro.props;
+const ui = t(locale);
+const cp = ui.cardsPage;
+const cd = ui.cardDetail;
+const cf = ui.cardsFacet;
+const home = localePath(locale);
+const cardsHome = cardPagePath(locale);
+const tagLabelMap = cd.tagLabels as Record<string, string | undefined>;
+const waiverMap = cd.waiverPolicies as Record<string, string | undefined>;
+const periodMap = cd.periods as Record<string, string | undefined>;
+
+function formatRate(value: number, unit: string): string {
+  if (unit === "percent") return `${value}%`;
+  const template = cd.rateUnits[unit as keyof typeof cd.rateUnits];
+  return template ? template.replace("{value}", String(value)) : `${value} ${unit}`;
+}
+
+function summarizeCatches(card: CatalogCard, rates: CardRate[]): string {
+  const termById = new Map(card.terms.map((term) => [term.id, term]));
+  const parts: string[] = [];
+  const seen = new Set<string>();
+  for (const rate of rates) {
+    for (const id of rate.termIds) {
+      const term: CardTerm | undefined = termById.get(id);
+      if (!term || !openOnSnapshot(term.effectiveFrom, term.effectiveTo)) continue;
+      let text: string | null = null;
+      if (term.kind === "cap" && term.capHkd !== null) {
+        const cap = term.capHkd.toLocaleString("en-US");
+        const period = term.period ? periodMap[term.period] : undefined;
+        text = period
+          ? cd.capSummary.replace("{cap}", cap).replace("{period}", period)
+          : cd.capNoPeriod.replace("{cap}", cap);
+      } else if (term.kind === "min_spend" && term.thresholdHkd !== null) {
+        const amount = term.thresholdHkd.toLocaleString("en-US");
+        const period = term.period ? periodMap[term.period] : undefined;
+        text = period
+          ? cd.minSpendPeriod.replace("{amount}", amount).replace("{period}", period)
+          : cd.minSpendSummary.replace("{amount}", amount);
+      } else if (term.kind === "registration_required" && term.registerBy) {
+        text = cd.registerBySummary.replace("{date}", term.registerBy);
+      }
+      if (text && !seen.has(text)) {
+        seen.add(text);
+        parts.push(text);
+      }
+    }
+  }
+  return parts.join(" · ");
+}
+
+const isTag = kind === "tag" && tag !== undefined;
+const tagLabel = isTag ? (tagLabelMap[tag.id] ?? tag.label) : "";
+const issuerName = issuer ?? "";
+
+const cards = isTag ? cardsForTag(tag.id) : cardsForIssuer(issuerName);
+const path = isTag ? `/cards/tag/${tag.id}` : issuerPagePath("zh-HK", issuerName);
+const title = isTag
+  ? cf.tagMetaTitle.replace("{tag}", tagLabel)
+  : cf.issuerMetaTitle.replace("{issuer}", issuerName);
+const description = isTag
+  ? cf.tagMetaDescription.replace("{tag}", tagLabel)
+  : cf.issuerMetaDescription.replace("{issuer}", issuerName);
+const heading = isTag
+  ? cf.tagHeading.replace("{tag}", tagLabel)
+  : cf.issuerHeading.replace("{issuer}", issuerName);
+const lede = isTag
+  ? cf.tagLede.replace("{tag}", tagLabel)
+  : cf.issuerLede.replace("{issuer}", issuerName);
+const jsonLd = isTag
+  ? tagPageJsonLd(locale, tag, cards)
+  : issuerPageJsonLd(locale, issuerName, cards);
+
+const rows = cards.map((card) => {
+  const activeRates = card.rates.filter((r) => openOnSnapshot(r.effectiveFrom, r.effectiveTo));
+  const matchedRates = isTag
+    ? activeRates.filter((r) => r.tags.some((tItem) => tItem.id === tag.id))
+    : activeRates;
+  const rateText = matchedRates.map((r) => formatRate(r.value, r.unit)).join(" / ");
+  const catchText = isTag ? summarizeCatches(card, matchedRates) : "";
+  const fee = card.fees.find((f) => f.kind === "annual") ?? null;
+  const tagLabels = [...new Set(activeRates.flatMap((r) => r.tags.map((tItem) => tItem.id)))]
+    .filter((id) => id !== "general")
+    .map((id) => tagLabelMap[id] ?? id);
+
+  return {
+    href: cardPagePath(locale, card.slug),
+    name: card.name,
+    issuer: card.issuer,
+    issuerHref: issuerPagePath(locale, card.issuer),
+    network: card.network.toUpperCase().split("/").join(" / "),
+    rateText: rateText || cp.empty,
+    catchText: catchText || cp.empty,
+    tagLabels,
+    feeAmount: !fee
+      ? null
+      : fee.feeHkd === null
+        ? cd.feeUnknown
+        : `HK$${fee.feeHkd.toLocaleString("en-US")}`,
+    feeWaiver: fee ? (waiverMap[fee.waiverPolicy] ?? fee.waiverPolicy) : null,
+    verified: card.lastVerifiedAt,
+  };
+});
+
+const otherTags = isTag ? catalog.tags.filter((tItem) => tItem.id !== tag.id) : catalog.tags;
+const otherIssuers = !isTag ? catalog.issuers.filter((i) => i !== issuerName) : catalog.issuers;
+const countText =
+  rows.length === 1
+    ? cp.cardCountOne
+    : cp.cardCount.replace("{n}", String(rows.length));
+---
+
+<Base
+  locale={locale}
+  path={path}
+  bilingual={true}
+  title={title}
+  description={description}
+  jsonLd={jsonLd}
+>
+  <SiteHeader locale={locale} path={path} />
+  <main id="main">
+    <section class="guides-hero">
+      <div class="wrap">
+        <p class="eyebrow">
+          <a href={home}>TapClause</a> / <a href={cardsHome}>{cp.eyebrow}</a> / {isTag ? tagLabel : issuerName}
+        </p>
+        <h1>{heading}</h1>
+        <p class="lede">{lede}</p>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap">
+        <h2 class="ci-issuer">
+          {heading}
+          <span class="ci-count">{countText}</span>
+        </h2>
+
+        {rows.length === 0 ? (
+          <p class="card-empty">{cf.noCards}</p>
+        ) : (
+          <>
+            <div class="ci-head" aria-hidden="true">
+              <span>{cp.colCard}</span>
+              <span>{isTag ? cp.colNetwork : cp.colNetwork}</span>
+              <span>{isTag ? cf.colTagRate : cp.colTags}</span>
+              <span>{isTag ? cf.colCatch : cp.colFee}</span>
+              <span>{cp.colVerified}</span>
+            </div>
+            <ul class="ci-list">
+              {rows.map((row) => (
+                <li class="ci-row">
+                  <a class="ci-name" href={row.href}>
+                    {row.name}
+                    {isTag && <span class="cf-sub">{row.issuer}</span>}
+                  </a>
+                  <span class="ci-network">
+                    <span class="sr-only">{cp.colNetwork}: </span>
+                    {row.network}
+                  </span>
+                  {isTag ? (
+                    <span class="ci-tags cf-rate">
+                      <span class="sr-only">{cf.colTagRate}: </span>
+                      {row.rateText}
+                    </span>
+                  ) : (
+                    <span class="ci-tags">
+                      <span class="sr-only">{cp.colTags}: </span>
+                      {row.tagLabels.length > 0 ? (
+                        row.tagLabels.map((label) => <span class="ci-tag">{label}</span>)
+                      ) : (
+                        <span class="ci-none">{cp.generalOnly}</span>
+                      )}
+                    </span>
+                  )}
+                  {isTag ? (
+                    <span class="ci-fee">
+                      <span class="sr-only">{cf.colCatch}: </span>
+                      <span class="ci-fee-waiver">{row.catchText}</span>
+                    </span>
+                  ) : (
+                    <span class="ci-fee">
+                      <span class="sr-only">{cp.colFee}: </span>
+                      {row.feeAmount ? (
+                        <>
+                          <span class="ci-fee-amount">{row.feeAmount}</span>
+                          {row.feeWaiver && <span class="ci-fee-waiver">{row.feeWaiver}</span>}
+                        </>
+                      ) : (
+                        <span class="ci-none">{cp.empty}</span>
+                      )}
+                    </span>
+                  )}
+                  <span class="ci-verified">
+                    <span class="sr-only">{cp.colVerified}: </span>
+                    <time datetime={row.verified}>{row.verified}</time>
+                  </span>
+                  <span class="ci-arrow" aria-hidden="true">→</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
+        <nav class="guide-more" aria-label={isTag ? cf.otherTagsHeading : cf.otherIssuersHeading}>
+          <h2>{isTag ? cf.otherTagsHeading : cf.otherIssuersHeading}</h2>
+          <ul>
+            {isTag
+              ? otherTags.map((tItem) => (
+                  <li>
+                    <a href={tagPagePath(locale, tItem.id)}>{tagLabelMap[tItem.id] ?? tItem.label}</a>
+                  </li>
+                ))
+              : otherIssuers.map((i) => (
+                  <li>
+                    <a href={issuerPagePath(locale, i)}>{i}</a>
+                  </li>
+                ))}
+            <li>
+              <a href={cardsHome}>{cd.allCardsLink}</a>
+            </li>
+          </ul>
+        </nav>
+
+        <McpCallout locale={locale} wide />
+      </div>
+    </section>
+  </main>
+  <SiteFooter locale={locale} />
+</Base>

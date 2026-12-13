@@ -2,7 +2,7 @@
 import McpCallout from "./McpCallout.astro";
 import SiteFooter from "./SiteFooter.astro";
 import SiteHeader from "./SiteHeader.astro";
-import { cardPagePath, catalog, type CatalogCard, openOnSnapshot } from "../data/catalog";
+import { cardPagePath, catalog, type CatalogCard, issuerPagePath, openOnSnapshot, tagPagePath } from "../data/catalog";
 import { cardsIndexJsonLd } from "../data/jsonld";
 import { type Locale, localePath, t } from "../i18n";
 import Base from "../layouts/Base.astro";
@@ -46,6 +46,7 @@ function cardRow(card: CatalogCard) {
   return {
     href: cardPagePath(locale, card.slug),
     name: card.name,
+    aliases: card.aliases,
     issuer: card.issuer,
     network: card.network.toUpperCase().split("/").join(" / "),
     tagIds: [...openTagIds],
@@ -124,14 +125,14 @@ const filterTags = resolveTags(usedTagIds);
           groups.map((group) => (
             <section class="ci-group">
               <h2 class="ci-issuer">
-                {group.issuer}
+                <a href={issuerPagePath(locale, group.issuer)}>{group.issuer}</a>
                 <span class="ci-count">{group.count}</span>
               </h2>
               <ul class="ci-list">
                 {group.rows.map((row) => (
                   <li
                     class="ci-row"
-                    data-search={`${row.issuer} ${row.name} ${row.network}`.toLowerCase()}
+                    data-search={`${row.issuer} ${row.name} ${row.aliases.join(" ")} ${row.network}`.toLowerCase()}
                     data-tags={row.tagIds.join(",")}
                   >
                     <a class="ci-name" href={row.href}>
@@ -177,7 +178,9 @@ const filterTags = resolveTags(usedTagIds);
         <div class="ci-tags-all">
           <h2>{ui.coverage.tagsLabel}</h2>
           <div class="cov-tags">
-            {catalog.tags.map((tag) => <span>{tagLabelMap[tag.id] ?? tag.label}</span>)}
+            {catalog.tags.map((tag) => (
+              <a href={tagPagePath(locale, tag.id)}>{tagLabelMap[tag.id] ?? tag.label}</a>
+            ))}
           </div>
         </div>
 

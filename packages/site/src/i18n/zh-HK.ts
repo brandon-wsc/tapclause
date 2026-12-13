@@ -123,6 +123,7 @@ export const zhHK = {
     metaDescription:
       "{name}（{issuer}）嘅香港信用卡事實表：回贈比率、簽賬上限、年費豁免、外幣手續費同唔計嘅簽賬，連官方來源，冇聯盟推廣。",
     heroNote: "對到 {date}，跟 {issuer} 官方條款核過。TapClause 只提供事實，唔做排名。",
+    aliasesLabel: "常見稱呼：",
     verifiedLabel: "核實日期",
     ratesHeading: "呢張卡點賺回贈",
     generalTag: "一般簽賬",
@@ -206,6 +207,25 @@ export const zhHK = {
     allTagsLabel: "全部",
     noMatch: "搵唔到符合條件嘅信用卡，試下轉其他關鍵字或分類。",
     matchCount: "顯示 {n} 張卡",
+  },
+  cardsFacet: {
+    tagMetaTitle: "{tag}信用卡回贈與條款事實 — TapClause",
+    tagMetaDescription:
+      "香港{tag}簽賬信用卡嘅回贈比率、上限、最低簽賬同官方條款來源一覽。只列事實，唔做排名。",
+    tagHeading: "{tag}信用卡",
+    tagLede:
+      "以下係 TapClause 目前收錄有 {tag} 類別回贈嘅香港信用卡，按發卡行同卡名排列。只列公開條款事實，唔代表推薦或排名。",
+    issuerMetaTitle: "{issuer} 信用卡回贈、上限與年費條款 — TapClause",
+    issuerMetaDescription:
+      "{issuer} 香港信用卡事實一覽：回贈比率、簽賬分類、年費豁免政策同官方條款來源。只列事實，唔做排名。",
+    issuerHeading: "{issuer} 信用卡",
+    issuerLede:
+      "以下係 TapClause 目前收錄由 {issuer} 發行嘅香港信用卡，只列公開條款事實，唔代表推薦或排名。",
+    colTagRate: "回贈率",
+    colCatch: "主要條件",
+    otherTagsHeading: "其他簽賬分類",
+    otherIssuersHeading: "其他發卡行",
+    noCards: "呢個分類暫時未有收錄卡種。",
   },
   faq: {
     metaTitle: "常見問題 — TapClause",

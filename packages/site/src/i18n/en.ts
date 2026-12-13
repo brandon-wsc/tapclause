@@ -125,6 +125,7 @@ export const en: UI = {
     metaDescription:
       "Structured Hong Kong credit-card fact sheet for {name} ({issuer}): rebate rates, caps, annual fee waiver policy, FX/CBF fees, and exclusions with official T&C sources.",
     heroNote: "Checked {date} against official {issuer} terms. Facts only — TapClause never ranks cards.",
+    aliasesLabel: "Also known as: ",
     verifiedLabel: "Verified",
     ratesHeading: "What it earns",
     generalTag: "General spend",
@@ -208,6 +209,25 @@ export const en: UI = {
     allTagsLabel: "All",
     noMatch: "No matching cards found. Try another keyword or category.",
     matchCount: "Showing {n} cards",
+  },
+  cardsFacet: {
+    tagMetaTitle: "{tag} Hong Kong Credit Cards: Rates & Terms — TapClause",
+    tagMetaDescription:
+      "Hong Kong credit cards earning rewards on {tag} spend: rebate rates, caps, minimum spend, and official T&C sources. Facts only — never rankings.",
+    tagHeading: "{tag} Credit Cards",
+    tagLede:
+      "Hong Kong credit cards in TapClause with active rates tagged {tag}, listed alphabetically by issuer and card name. Facts only — never rankings.",
+    issuerMetaTitle: "{issuer} Hong Kong Credit Cards: Rates & Terms — TapClause",
+    issuerMetaDescription:
+      "Hong Kong credit cards issued by {issuer}: rebate rates, spend categories, annual fee waivers, and official T&C sources. Facts only — never rankings.",
+    issuerHeading: "{issuer} Credit Cards",
+    issuerLede:
+      "Hong Kong credit cards issued by {issuer} currently indexed in TapClause. Facts only — never rankings.",
+    colTagRate: "Rate",
+    colCatch: "Key terms",
+    otherTagsHeading: "Other spend categories",
+    otherIssuersHeading: "Other issuers",
+    noCards: "No cards indexed for this category in the current snapshot.",
   },
   faq: {
     metaTitle: "FAQ — TapClause",

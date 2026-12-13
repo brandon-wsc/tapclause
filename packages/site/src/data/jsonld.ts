@@ -1,5 +1,5 @@
 import { type Locale, localePath, locales, t } from "../i18n";
-import { cardPageUrl, catalog, tools, type CatalogCard } from "./catalog";
+import { cardPageUrl, catalog, issuerPageUrl, tagPageUrl, tools, type CatalogCard, type CatalogTag } from "./catalog";
 import { guideCopy, guidePageUrl, type SiteGuide } from "./guides";
 import { links, SITE, VERSION } from "./links";
 
@@ -118,6 +118,77 @@ export function cardsIndexJsonLd(locale: Locale): object[] {
       ],
     },
   ];
+}
+
+function facetCollectionJsonLd(
+  locale: Locale,
+  pageUrl: string,
+  name: string,
+  description: string,
+  crumbLabel: string,
+  cards: CatalogCard[],
+): object[] {
+  const ui = t(locale);
+  const homeUrl = `${SITE}${localePath(locale)}`;
+  const cardsHomeUrl = cardPageUrl(locale);
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "@id": `${pageUrl}#collection`,
+      name,
+      description,
+      url: pageUrl,
+      inLanguage: locale,
+      isPartOf: { "@id": `${SITE}/#website` },
+      mentions: { "@id": `${SITE}/#mcp` },
+      mainEntity: {
+        "@type": "ItemList",
+        itemListElement: cards.map((card, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: `${card.issuer} ${card.name}`,
+          url: cardPageUrl(locale, card.slug),
+        })),
+      },
+    },
+    mcpWebApiNode(),
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "TapClause", item: homeUrl },
+        { "@type": "ListItem", position: 2, name: ui.cardsPage.eyebrow, item: cardsHomeUrl },
+        { "@type": "ListItem", position: 3, name: crumbLabel, item: pageUrl },
+      ],
+    },
+  ];
+}
+
+export function tagPageJsonLd(locale: Locale, tag: CatalogTag, cards: CatalogCard[]): object[] {
+  const ui = t(locale);
+  const tagLabels = ui.cardDetail.tagLabels as Record<string, string | undefined>;
+  const label = tagLabels[tag.id] ?? tag.label;
+  return facetCollectionJsonLd(
+    locale,
+    tagPageUrl(locale, tag.id),
+    ui.cardsFacet.tagMetaTitle.replace("{tag}", label),
+    ui.cardsFacet.tagMetaDescription.replace("{tag}", label),
+    label,
+    cards,
+  );
+}
+
+export function issuerPageJsonLd(locale: Locale, issuer: string, cards: CatalogCard[]): object[] {
+  const ui = t(locale);
+  return facetCollectionJsonLd(
+    locale,
+    issuerPageUrl(locale, issuer),
+    ui.cardsFacet.issuerMetaTitle.replace("{issuer}", issuer),
+    ui.cardsFacet.issuerMetaDescription.replace("{issuer}", issuer),
+    issuer,
+    cards,
+  );
 }
 
 export function cardDetailJsonLd(locale: Locale, card: CatalogCard): object[] {

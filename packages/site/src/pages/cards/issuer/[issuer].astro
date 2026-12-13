@@ -1,0 +1,19 @@
+---
+import type { GetStaticPaths } from "astro";
+import CardsFacetPage from "../../../components/CardsFacetPage.astro";
+import { catalog, issuerSlug } from "../../../data/catalog";
+
+export const getStaticPaths: GetStaticPaths = () =>
+  catalog.issuers.map((issuer) => ({
+    params: { issuer: issuerSlug(issuer) },
+    props: { issuer },
+  }));
+
+interface Props {
+  issuer: string;
+}
+
+const { issuer } = Astro.props;
+---
+
+<CardsFacetPage locale="zh-HK" kind="issuer" issuer={issuer} />

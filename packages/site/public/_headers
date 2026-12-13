@@ -21,6 +21,18 @@
 /en/cards/*
   Link: </llms.txt>; rel="alternate"; type="text/plain", </skill.md>; rel="describedby"; type="text/markdown", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json", </mcp>; rel="service"; type="application/json"
 
+/cards/tag/*
+  Link: </llms.txt>; rel="alternate"; type="text/plain", </skill.md>; rel="describedby"; type="text/markdown", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json", </mcp>; rel="service"; type="application/json"
+
+/en/cards/tag/*
+  Link: </llms.txt>; rel="alternate"; type="text/plain", </skill.md>; rel="describedby"; type="text/markdown", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json", </mcp>; rel="service"; type="application/json"
+
+/cards/issuer/*
+  Link: </llms.txt>; rel="alternate"; type="text/plain", </skill.md>; rel="describedby"; type="text/markdown", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json", </mcp>; rel="service"; type="application/json"
+
+/en/cards/issuer/*
+  Link: </llms.txt>; rel="alternate"; type="text/plain", </skill.md>; rel="describedby"; type="text/markdown", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json", </mcp>; rel="service"; type="application/json"
+
 /faq
   Link: </llms.txt>; rel="alternate"; type="text/plain", </skill.md>; rel="describedby"; type="text/markdown", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json", </mcp>; rel="service"; type="application/json"
 

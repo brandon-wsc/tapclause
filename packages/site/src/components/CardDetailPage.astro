@@ -4,7 +4,9 @@ import SiteHeader from "./SiteHeader.astro";
 import {
   cardPagePath,
   catalog,
+  issuerPagePath,
   openOnSnapshot,
+  tagPagePath,
   type CardTerm,
   type CatalogCard,
 } from "../data/catalog";
@@ -30,6 +32,9 @@ const description = cd.metaDescription
 
 const siblingCards = catalog.cards.filter(
   (c) => c.issuer === card.issuer && c.id !== card.id,
+);
+const displayAliases = card.aliases.filter(
+  (alias) => alias.toLowerCase() !== card.name.toLowerCase(),
 );
 
 const waiverMap = cd.waiverPolicies as Record<string, string | undefined>;
@@ -199,8 +204,11 @@ function sourceLabel(url: string): string {
         </div>
 
         <header class="card-hero">
-          <p class="card-issuer-line">{card.issuer} · {networkLabel}</p>
+          <p class="card-issuer-line"><a href={issuerPagePath(locale, card.issuer)}>{card.issuer}</a> · {networkLabel}</p>
           <h1>{card.name}</h1>
+          {displayAliases.length > 0 && (
+            <p class="card-aliases"><span>{cd.aliasesLabel}</span>{displayAliases.join(" · ")}</p>
+          )}
           <p class="lede">
             {cd.heroNote.replace("{date}", card.lastVerifiedAt).replace("{issuer}", card.issuer)}
           </p>
@@ -230,7 +238,12 @@ function sourceLabel(url: string): string {
                             <h3>
                               {
                                 rate.tags.length > 0
-                                  ? rate.tags.map((tag) => tagLabelMap[tag.id] ?? tag.label).join(" · ")
+                                  ? rate.tags.map((tag, idx) => (
+                                      <>
+                                        {idx > 0 && " · "}
+                                        <a href={tagPagePath(locale, tag.id)}>{tagLabelMap[tag.id] ?? tag.label}</a>
+                                      </>
+                                    ))
                                   : cd.generalTag
                               }
                             </h3>
