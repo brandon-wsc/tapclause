@@ -1,0 +1,156 @@
+---
+import SiteFooter from "./SiteFooter.astro";
+import SiteHeader from "./SiteHeader.astro";
+import { tools } from "../data/catalog";
+import { demoCall } from "../data/demo";
+import { developersPageJsonLd } from "../data/jsonld";
+import { links, mcpConfig } from "../data/links";
+import { type Locale, localePath, t } from "../i18n";
+import Base from "../layouts/Base.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = t(locale);
+const dev = ui.developers;
+const home = localePath(locale);
+
+const scoreRequest = JSON.stringify({
+  jsonrpc: "2.0",
+  id: 1,
+  method: "tools/call",
+  params: { name: "score_candidates", arguments: demoCall },
+});
+
+const shellScoreRequest = scoreRequest.replaceAll("'", "'\\''");
+
+const curlSnippet = `curl -s ${links.mcp} \\
+  -H 'content-type: application/json' \\
+  -H 'accept: application/json, text/event-stream' \\
+  -d '${shellScoreRequest}'`;
+
+const fetchSnippet = `const res = await fetch("${links.mcp}", {
+  method: "POST",
+  headers: {
+    "content-type": "application/json",
+    "accept": "application/json, text/event-stream",
+  },
+  body: JSON.stringify({
+    jsonrpc: "2.0",
+    id: 1,
+    method: "tools/call",
+    params: { name: "lookup_rates", arguments: { tag_id: "dining", limit: 5 } },
+  }),
+});
+const text = await res.text();
+const dataLine = text.split("\\n").find((line) => line.startsWith("data: "));
+const payload = JSON.parse(dataLine.slice(6)).result.structuredContent;`;
+
+const discoveryLinks = [
+  { label: dev.linkMcp, href: links.mcp, code: `POST ${links.mcp}` },
+  { label: dev.linkServerCard, href: links.serverCard, code: "/.well-known/mcp/server-card.json" },
+  { label: dev.linkSkill, href: links.skill, code: "/skill.md" },
+  { label: dev.linkLlms, href: links.llms, code: "/llms.txt" },
+  { label: dev.linkLlmsFull, href: links.llmsFull, code: "/llms-full.txt" },
+  { label: dev.linkContract, href: links.contract, code: "references/api/contract.md" },
+  { label: dev.linkServerJson, href: links.serverJson, code: "server.json" },
+  { label: dev.linkSeedSql, href: links.seedSql, code: "seed/seed.sql" },
+];
+---
+
+<Base
+  locale={locale}
+  path="/developers"
+  bilingual={true}
+  ogType="article"
+  title={dev.metaTitle}
+  description={dev.metaDescription}
+  jsonLd={developersPageJsonLd(locale)}
+>
+  <SiteHeader locale={locale} path="/developers" />
+  <main id="main">
+    <section class="guides-hero">
+      <div class="wrap">
+        <p class="eyebrow"><a href={home}>TapClause</a> / {dev.eyebrow}</p>
+        <h1>{dev.heading}</h1>
+        <p class="lede">{dev.lede}</p>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap dev-flow">
+        <section class="dev-section" aria-labelledby="dev-connect">
+          <h2 id="dev-connect">{dev.connectHeading}</h2>
+
+          <div class="dev-block">
+            <h3>{dev.mcpClientTitle}</h3>
+            <p class="dev-note">{dev.mcpClientNote}</p>
+            <pre class="dev-pre"><code>{mcpConfig}</code></pre>
+          </div>
+
+          <div class="dev-block">
+            <h3>{dev.rawHttpTitle}</h3>
+            <p class="dev-note">{dev.rawHttpNote}</p>
+            <pre class="dev-pre"><code>{curlSnippet}</code></pre>
+          </div>
+
+          <div class="dev-block">
+            <h3>{dev.fetchTitle}</h3>
+            <pre class="dev-pre"><code>{fetchSnippet}</code></pre>
+          </div>
+        </section>
+
+        <section class="dev-section" aria-labelledby="dev-tools">
+          <h2 id="dev-tools">{dev.toolsHeading}</h2>
+          <p class="dev-note">{dev.toolsNote}</p>
+          <div class="dev-table-wrap">
+            <table class="dev-table">
+              <thead>
+                <tr>
+                  <th>{dev.colTool}</th>
+                  <th>{dev.colWhen}</th>
+                  <th>{dev.colArgs}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tools.map((tool) => (
+                  <tr>
+                    <td><code>{tool.name}</code></td>
+                    <td>{tool.when}</td>
+                    <td><code>{tool.keyArgs}</code></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="dev-section" aria-labelledby="dev-discovery">
+          <h2 id="dev-discovery">{dev.discoveryHeading}</h2>
+          <p class="dev-note">{dev.discoveryNote}</p>
+          <ul class="dev-links">
+            {discoveryLinks.map((item) => (
+              <li>
+                <a href={item.href}>{item.label}</a>
+                <code>{item.code}</code>
+              </li>
+            ))}
+          </ul>
+          <p class="dev-note">{dev.seedNote}</p>
+        </section>
+
+        <section class="dev-section" aria-labelledby="dev-boundaries">
+          <h2 id="dev-boundaries">{dev.boundariesHeading}</h2>
+          <ul class="dev-bullets">
+            {dev.boundariesItems.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </section>
+  </main>
+  <SiteFooter locale={locale} />
+</Base>

@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { catalog } from "../data/catalog";
+import { catalog, issuerPagePath, tagPagePath } from "../data/catalog";
 import { guides, latestGuideReviewDate } from "../data/guides";
 import { SITE } from "../data/links";
 import { localePath, locales } from "../i18n";
@@ -22,10 +22,15 @@ export const GET: APIRoute = () => {
   const urls = [
     ...bilingualEntries("/", homeLastmod),
     ...bilingualEntries("/cards", catalog.seedAsOf),
+    ...catalog.tags.flatMap((tag) =>
+      bilingualEntries(tagPagePath("zh-HK", tag.id), catalog.seedAsOf),
+    ),
+    ...catalog.issuers.flatMap((issuer) => bilingualEntries(issuerPagePath("zh-HK", issuer), catalog.seedAsOf)),
     ...catalog.cards.flatMap((c) => bilingualEntries(c.htmlPath, c.lastVerifiedAt)),
     ...bilingualEntries("/guides", latestGuideReviewDate),
     ...guides.flatMap((g) => bilingualEntries(g.htmlPath, g.last_reviewed_at)),
     ...bilingualEntries("/faq", homeLastmod),
+    ...bilingualEntries("/developers", homeLastmod),
   ];
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

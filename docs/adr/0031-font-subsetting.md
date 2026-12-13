@@ -10,7 +10,7 @@ The copy is static. Every glyph the site can render is known at build time, whic
 
 ## Decision
 
-1. **Fonts are subsetted to the used glyph universe at build-prep time, not fetched per-range at runtime.** `packages/site/scripts/build-fonts.mjs` computes the glyph universe — printable ASCII plus every non-ASCII character found in any `.ts/.tsx/.astro/.css/.json` file under `packages/site/src` — fetches exact-glyph woff2 subsets from the Google Fonts css2 API `text=` parameter, and writes them into `src/styles/fonts/` with a generated `src/styles/fonts.generated.css` and a `src/data/font-glyphs.json` manifest. All generated files are committed; `astro build` hashes and serves them like any other asset, so the runtime never depends on a third party.
+1. **Fonts are subsetted to the used glyph universe at build-prep time, not fetched per-range at runtime.** `packages/site/scripts/build-fonts.mjs` computes the glyph universe — printable ASCII plus every non-ASCII character found in any `.ts/.tsx/.astro/.css/.json` file under `packages/site/src`, the domain guides under `skills/tapclause/references/`, and `seed/seed.sql` — fetches exact-glyph woff2 subsets from the Google Fonts css2 API `text=` parameter, and writes them into `src/styles/fonts/` with a generated `src/styles/fonts.generated.css` and a `src/data/font-glyphs.json` manifest. When a CJK family's encoded glyph set exceeds the css2 `text` parameter's size limit, it is split into size-bounded chunks, each fetched and written as its own `@font-face` carrying that chunk's `unicode-range`. All generated files are committed; `astro build` hashes and serves them like any other asset, so the runtime never depends on a third party.
 
 2. **The family/weight matrix matches what browsers actually download today**, measured on production: IBM Plex Sans 400/600 (the imported 500 is never used — the single weight-500 rule in `global.css` sits in a mono context), IBM Plex Mono 400/500/600, Newsreader 400/600, Noto Sans HK 400/600, Noto Serif HK 600. Rendering is byte-identical to the fontsource state.
 
@@ -20,7 +20,7 @@ The copy is static. Every glyph the site can render is known at build time, whic
 
 ## Consequences
 
-- First-visit font cost drops from ~1.9 MB across 45 CJK files to ~278 KB across 10 files total (measured on the generated output), and `dist/` drops from 24 MB to ~524 KB, which also cuts deploy upload time.
+- First-visit font cost drops from ~1.9 MB across 45 CJK files to ~528 KB across 13 files total (measured on the generated output at the current glyph count), and `dist/` drops from 24 MB to the low hundreds of KB, which also cuts deploy upload time.
 - Regenerating fonts requires network access to the Google Fonts css2 API. This is a generation-time-only dependency, run when copy changes; the API is undocumented but has been stable for years, and the committed subsets keep building even if it disappears — the cost would be finding a new generation path, not a broken site.
 - Glyph scanning is deliberately over-inclusive (comments, dead copy, the en page in the zh universe and vice versa). The cost is a few KB of extra glyphs; the benefit is that missing a glyph is impossible by construction for anything the sources contain.
 - The admin page is untouched: it never used the webfonts (system font stack), so nothing changes for it.

@@ -1,5 +1,5 @@
 import skillMd from "../../../../skills/tapclause/SKILL.md?raw";
-import { cardPageUrl, catalog, tools } from "./catalog";
+import { cardPageUrl, catalog, issuerPageUrl, tagPageUrl, tools } from "./catalog";
 import { guideCopy, guidePageUrl, guides } from "./guides";
 import { links, SITE, VERSION } from "./links";
 import { t } from "../i18n";
@@ -21,8 +21,12 @@ const guidesList = guides
   })
   .join("\n");
 
-const issuersList = catalog.issuers.join(", ");
-const tagsList = catalog.tags.map((tag) => `\`${tag.id}\` (${tag.label})`).join(", ");
+const issuersList = catalog.issuers
+  .map((issuer) => `[${issuer}](${issuerPageUrl("en", issuer)})`)
+  .join(", ");
+const tagsList = catalog.tags
+  .map((tag) => `[\`${tag.id}\`](${tagPageUrl("en", tag.id)}) (${tag.label})`)
+  .join(", ");
 const cardsList = catalog.cards
   .map(
     (c) =>
@@ -92,6 +96,8 @@ ${faq}
 - [Guides (English)](${SITE}/en/guides): English Hong Kong credit-card mechanics guides (HTML + raw Markdown)
 - [FAQ (繁體中文，香港)](${SITE}/faq): frequently asked questions in Cantonese
 - [FAQ (English)](${SITE}/en/faq): frequently asked questions in English
+- [Developers / MCP API (繁體中文，香港)](${SITE}/developers): stateless Streamable HTTP MCP & JSON-RPC API guide in Cantonese
+- [Developers / MCP API (English)](${SITE}/en/developers): stateless Streamable HTTP MCP & JSON-RPC API guide in English
 - [Source code](${links.github}): Worker, skill, product spec (docs/PRD.md) and decision records (docs/adr/)
 `;
 

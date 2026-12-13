@@ -49,6 +49,7 @@ Product and architecture decisions. STATUS may point here; **ADRs are the record
 | [0042](./0042-bilingual-guides-and-mcp-discovery.md) | Bilingual guide pages (zh-HK / en) and agent-to-MCP upgrade discovery |
 | [0043](./0043-card-fact-sheets.md) | Per-card fact sheets generated from the seed snapshot |
 | [0044](./0044-mcp-registry-manifest.md) | MCP registry manifest at the repo root |
+| [0045](./0045-geo-hub-pages-and-developer-api.md) | Faceted card hubs and a developer API page |
 
 Gaps in numbering are retired IDs, not missing files.
 

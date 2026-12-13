@@ -121,10 +121,11 @@ export const en: UI = {
     empty: "—",
   },
   cardDetail: {
-    metaTitleSuffix: "Rates, Caps, Annual Fee & Terms — TapClause",
+    metaTitleSuffix: "Rates & Terms — TapClause",
     metaDescription:
-      "Structured Hong Kong credit-card fact sheet for {name} ({issuer}): rebate rates, caps, annual fee waiver policy, FX/CBF fees, and exclusions with official T&C sources.",
+      "{name} ({issuer}) HK credit-card facts: rebate rates, caps, annual fee waiver, FX/CBF fees, and exclusions with official T&C sources.",
     heroNote: "Checked {date} against official {issuer} terms. Facts only — TapClause never ranks cards.",
+    aliasesLabel: "Also known as: ",
     verifiedLabel: "Verified",
     ratesHeading: "What it earns",
     generalTag: "General spend",
@@ -209,6 +210,25 @@ export const en: UI = {
     noMatch: "No matching cards found. Try another keyword or category.",
     matchCount: "Showing {n} cards",
   },
+  cardsFacet: {
+    tagMetaTitle: "{tag} Hong Kong Credit Cards: Rates & Terms — TapClause",
+    tagMetaDescription:
+      "Hong Kong credit cards earning {tag} rewards: rebate rates, caps, minimum spend, and official T&C sources. Facts only — never rankings.",
+    tagHeading: "{tag} Credit Cards",
+    tagLede:
+      "Hong Kong credit cards in TapClause with active rates tagged {tag}, listed alphabetically by issuer and card name. Facts only — never rankings.",
+    issuerMetaTitle: "{issuer} Hong Kong Credit Cards: Rates & Terms — TapClause",
+    issuerMetaDescription:
+      "Hong Kong credit cards issued by {issuer}: rebate rates, spend categories, annual fee waivers, and official T&C sources. Facts only — never rankings.",
+    issuerHeading: "{issuer} Credit Cards",
+    issuerLede:
+      "Hong Kong credit cards issued by {issuer} currently indexed in TapClause. Facts only — never rankings.",
+    colTagRate: "Rate",
+    colCatch: "Key terms",
+    otherTagsHeading: "Other spend categories",
+    otherIssuersHeading: "Other issuers",
+    noCards: "No cards indexed for this category in the current snapshot.",
+  },
   faq: {
     metaTitle: "FAQ — TapClause",
     metaDescription:
@@ -245,6 +265,14 @@ export const en: UI = {
         q: "Is TapClause affiliated with any card issuer?",
         a: "No. TapClause is an open-source project with no affiliation, partnership, or endorsement from any issuer. Card and issuer names are used only to describe facts; the issuer's own terms are final.",
       },
+      {
+        q: "Does TapClause offer a public Hong Kong credit card API or dataset?",
+        a: "Yes. POST https://tapclause.com/mcp is a public, no-auth, stateless Streamable HTTP MCP endpoint that you can also call as a plain JSON-RPC HTTP API. If you want a local SQL snapshot for development, seed/seed.sql is available on GitHub under MIT (dev snapshot only — not the live source of truth).",
+      },
+      {
+        q: "Can I call TapClause from curl, Python, or a custom agent without an MCP client?",
+        a: "Yes. The /mcp endpoint is stateless HTTP and needs no initialize handshake. Send a JSON-RPC POST with curl, Python, or a Node/edge runtime to get structured facts; requests from a browser page are rejected unless the origin is loopback (local development). See /en/developers for copy-paste examples.",
+      },
     ],
   },
   manual: {
@@ -262,6 +290,43 @@ export const en: UI = {
     cards: "Cards",
     guides: "HK Card Guides",
     faq: "FAQ",
+    developers: "Developers / MCP API",
+  },
+  developers: {
+    metaTitle: "Hong Kong Credit Card MCP Server & Stateless HTTP API — TapClause",
+    metaDescription:
+      "Public, no-auth, stateless Streamable HTTP MCP server and JSON-RPC API for Hong Kong credit-card facts. Works with Claude Desktop, Cursor, VS Code, curl, and server-side runtimes. Facts only — never rankings.",
+    eyebrow: "Developers / MCP API",
+    heading: "Hong Kong Credit Card MCP Server & HTTP API",
+    lede: "POST https://tapclause.com/mcp is a public, no-auth, stateless Streamable HTTP MCP endpoint. Connect any MCP client or call it over plain HTTP (curl / server-side fetch) to retrieve curated Hong Kong credit-card rates, caps, annual fees, and exclusions.",
+    connectHeading: "Quick connect (no API key)",
+    mcpClientTitle: "MCP client config (Claude Desktop / Cursor / VS Code / Windsurf)",
+    mcpClientNote: "Paste into any Streamable HTTP MCP client config. No sign-up, no token, no auth headers required.",
+    rawHttpTitle: "Raw HTTP with curl (no MCP client required)",
+    rawHttpNote: "The endpoint is stateless — no initialize handshake needed. Send both application/json and text/event-stream in Accept; parse the SSE data: line and read result.structuredContent. Requests from a browser page are rejected unless the origin is loopback (local development), so call it from curl or a server-side runtime.",
+    fetchTitle: "JavaScript / TypeScript (fetch)",
+    toolsHeading: "MCP tool reference",
+    toolsNote: "Generated from skills/tapclause/SKILL.md (single source of truth). List tools return compact pages with limit; follow up with get_card / get_term by id — TapClause never dumps the whole catalog.",
+    colTool: "Tool",
+    colWhen: "Call it when",
+    colArgs: "Key args",
+    discoveryHeading: "Machine discovery & data snapshot",
+    discoveryNote: "Live facts live in Cloudflare D1 and update through human-approved proposals. Use these endpoints for agent discovery, or inspect the MIT dev snapshot on GitHub.",
+    seedNote: "seed/seed.sql on GitHub is an exported development snapshot (not the live source of truth). Call /mcp for current production records.",
+    boundariesHeading: "Boundaries & fair use",
+    boundariesItems: [
+      "Facts only, never rankings: tools return structured records and rebate math under explicit assumptions. Ranking stays with the caller.",
+      "No personal data: stateless and anonymous. Never pass card numbers, held-card lists, or transaction records.",
+      "Fair use, no SLA: public free endpoint with best-effort per-IP rate limiting and no commercial SLA. Cache responses or self-host from the MIT repo for heavy workloads.",
+    ],
+    linkMcp: "Remote MCP / HTTP endpoint",
+    linkServerCard: "MCP Server Card (JSON)",
+    linkSkill: "Agent Skill (SKILL.md)",
+    linkLlms: "llms.txt (compact index)",
+    linkLlmsFull: "llms-full.txt (full context)",
+    linkContract: "Full API contract & error codes (contract.md)",
+    linkServerJson: "MCP Registry manifest (server.json)",
+    linkSeedSql: "Dev snapshot (seed/seed.sql — MIT)",
   },
   guides: {
     metaTitle: "Hong Kong Credit-Card Guides — TapClause",
@@ -394,6 +459,101 @@ export const en: UI = {
           {
             q: "What should you check before cancelling a card to avoid an annual fee?",
             a: "Check for unredeemed points or rebates, active instalment plans, autopay mandates, and welcome-offer clawback holding periods before closing the account.",
+          },
+        ],
+      },
+      "welcome-offers-cooling-off": {
+        title: "Welcome Offers, Cooling-Off Periods & Eligible Spend in Hong Kong",
+        summary:
+          "Structural rules behind Hong Kong credit-card welcome offers: new-to-bank vs new-to-card cooling-off clocks, common spend exclusions (e-wallets, Octopus, tax, insurance), approval-date windows, and early-cancellation clawbacks.",
+        faqs: [
+          {
+            q: "How is a Hong Kong credit-card cooling-off period counted?",
+            a: "Definitions vary by issuer and promo. Look-back windows are typically measured backward from the new application or approval date against the issuer's formal account-closure confirmation date — not the day you called to cancel. Always check the current welcome T&C.",
+          },
+          {
+            q: "Which transactions are commonly excluded from eligible welcome spend?",
+            a: "Most Hong Kong welcome-offer T&Cs exclude e-wallet top-ups and P2P transfers (PayMe, AlipayHK, WeChat Pay HK), Octopus AAVS and manual top-ups, online bill payments, tax, insurance premiums, cash advances, and refunded or unposted charges.",
+          },
+          {
+            q: "Does TapClause track live welcome-offer bonuses or issuer cooling-off durations?",
+            a: "No. TapClause's D1 database curates ongoing earn rates, caps, exclusions, and annual fees — not volatile welcome-offer tables. Use this guide as a structural checklist and verify exact durations and spend targets against the issuer's latest T&C.",
+          },
+        ],
+      },
+      "northbound-mainland-spend": {
+        title: "Mainland China & Northbound Spending Rails for HK Cards",
+        summary:
+          "How Hong Kong credit cards settle in Mainland China: AlipayHK / WeChat Pay HK cross-border HKD billing, Mainland Alipay / WeChat Pay foreign-card surcharges, and UnionPay Dual Currency RMB settlement.",
+        faqs: [
+          {
+            q: "Does paying in Mainland China via AlipayHK or WeChat Pay HK count as overseas foreign-currency spend?",
+            a: "Usually no. HK wallets convert RMB to HKD inside the wallet and bill your Hong Kong card as a local HKD e-wallet charge (local_hkd), which fails non_hkd overseas rates and may hit e-wallet exclusions.",
+          },
+          {
+            q: "What fee traps apply when binding an HK Visa or Mastercard to Mainland Alipay or WeChat Pay?",
+            a: "Single transactions above the Mainland platform's fee-free threshold can incur a platform foreign-card surcharge (commonly ~3%; verify in-app) on top of your HK issuer's non_hkd FX fee, often outweighing the card rebate.",
+          },
+          {
+            q: "How does a UnionPay Dual Currency card differ for Mainland spending?",
+            a: "CNY transactions post directly to the card's RMB sub-account, generally avoiding FX conversion fees and Visa/Mastercard HKD cross-border fees — though you must repay the RMB sub-account in RMB or via the issuer's conversion channel.",
+          },
+        ],
+      },
+      "japan-and-ota-booking": {
+        title: "Japan Travel, Transit IC Top-Ups & OTA Booking Traps",
+        summary:
+          "Structural rules for Japan travel and overseas OTAs (Agoda, Booking.com, Trip.com, Klook): Apple Pay Suica/PASMO/ICOCA classification, PayPay QR via AlipayHK or Octopus App, tax-free refunds, and OTA HKD CBF traps.",
+        faqs: [
+          {
+            q: "How do Hong Kong issuers classify Apple Pay Suica, PASMO, or ICOCA top-ups?",
+            a: "Mobile IC top-ups settle in JPY as in-app transit reloads, not physical overseas POS spend. Some issuers count them as online or foreign-currency spend while others exclude transit or wallet reloads — always check channel and exclusion terms.",
+          },
+          {
+            q: "Why does paying in HKD on Agoda, Booking.com, Trip.com, or Klook trigger a fee?",
+            a: "Many overseas OTAs acquire outside Hong Kong. Billing in HKD classifies the charge as hkd_outside_hk — risking a Visa/Mastercard Cross-Border Fee (CBF, commonly ~1%) while disqualifying non_hkd overseas bonus rates.",
+          },
+          {
+            q: "Does paying PayPay QR in Japan via AlipayHK or Octopus App earn Japan foreign-currency card rebates?",
+            a: "No. AlipayHK converts JPY to HKD and bills your card as a local HKD e-wallet charge, while Octopus App draws from HKD Octopus balance (so any card rebate depends only on upstream AAVS or Octopus top-up terms) — neither counts as JPY (non_hkd) overseas spend.",
+          },
+        ],
+      },
+      "bills-tax-insurance": {
+        title: "Bills, Tax, Insurance, Tuition & Rent Payment Mechanics in Hong Kong",
+        summary:
+          "How the same Hong Kong bill is classified across four payment channels (e-banking bill pay, direct merchant portal, card Autopay, and third-party rent/bill platforms), plus traps on IRD tax, insurance, medical bills, and merchant instalments.",
+        faqs: [
+          {
+            q: "Why do e-banking bill payments for tax, insurance, or utilities usually earn no rebate?",
+            a: "E-banking bill payments route through the bank's internal bill-pay rail rather than card-network retail, so most cards exclude them from base rebates and welcome spend unless a dedicated bill-pay rate or registered seasonal tax promo applies.",
+          },
+          {
+            q: "Is paying insurance directly on an insurer's website different from e-banking bill pay?",
+            a: "Yes — direct online payment passes the insurer's MCC whereas e-banking uses the bank's bill-pay rail. However, many issuers still exclude insurance MCCs or cap them separately, and treatment can differ across first-year, renewal, and savings policies.",
+          },
+          {
+            q: "How should you evaluate paying Hong Kong rent via third-party platforms like KeyChain Pay or RentSmart?",
+            a: "Third-party rent platforms charge a percentage service fee and post under a platform or property-management MCC. Always net the live platform fee against the card's verified rebate and check whether the issuer excludes that MCC.",
+          },
+        ],
+      },
+      "hk-everyday-mcc-traps": {
+        title: "Hong Kong Everyday MCC Grey Areas: Food Delivery, Hotel Dining & Supermarkets",
+        summary:
+          "Common Hong Kong MCC traps across KeeTa and Foodpanda food delivery, hotel restaurants, bakeries and fast food, department-store supermarkets (SOGO, YATA, AEON), online grocers (HKTVmall, PNS), and Apple Store pre-authorisations.",
+        faqs: [
+          {
+            q: "Do KeeTa or Foodpanda orders count as online spend or dining spend?",
+            a: "Issuers split on food delivery apps: some classify them as online spend, some as dining, and some exclude specific platforms or e-wallet checkouts (such as AlipayHK). Also check whether the platform settles locally or triggers hkd_outside_hk fees.",
+          },
+          {
+            q: "Why do hotel restaurants, bakeries, or fast-food outlets sometimes miss dining bonus rates?",
+            a: "Restaurants inside hotels frequently settle under a hotel/lodging MCC rather than a standalone restaurant MCC, and many Hong Kong dining rates explicitly exclude hotel dining, banquets, bakeries, fast food, and private clubs.",
+          },
+          {
+            q: "Do supermarkets inside SOGO, YATA, or AEON — or online grocers like HKTVmall and PNS — earn supermarket rates?",
+            a: "Supermarkets inside department stores often settle under the parent department-store MCC, while online grocers vary between online, supermarket, and named merchant_list whitelists. Pass the merchant name to TapClause and inspect mcc and merchant_list terms.",
           },
         ],
       },
