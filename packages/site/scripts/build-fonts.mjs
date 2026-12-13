@@ -25,8 +25,46 @@ async function fetchCss(family, weight, text) {
   return res.text();
 }
 
+const MAX_ENCODED_TEXT_BYTES = 4000;
+
+function chunkGlyphs(list) {
+  const chunks = [];
+  let current = [];
+  let encodedLen = 0;
+  for (const ch of list) {
+    const len = encodeURIComponent(ch).length;
+    if (current.length > 0 && encodedLen + len > MAX_ENCODED_TEXT_BYTES) {
+      chunks.push(current);
+      current = [];
+      encodedLen = 0;
+    }
+    current.push(ch);
+    encodedLen += len;
+  }
+  if (current.length > 0) chunks.push(current);
+  return chunks;
+}
+
+function unicodeRange(list) {
+  const cps = list.map((ch) => ch.codePointAt(0)).sort((a, b) => a - b);
+  const ranges = [];
+  let start = cps[0];
+  let end = cps[0];
+  for (let i = 1; i < cps.length; i++) {
+    if (cps[i] === end + 1) {
+      end = cps[i];
+    } else {
+      ranges.push(start === end ? `U+${start.toString(16).toUpperCase()}` : `U+${start.toString(16).toUpperCase()}-${end.toString(16).toUpperCase()}`);
+      start = end = cps[i];
+    }
+  }
+  ranges.push(start === end ? `U+${start.toString(16).toUpperCase()}` : `U+${start.toString(16).toUpperCase()}-${end.toString(16).toUpperCase()}`);
+  return ranges.join(", ");
+}
+
 const glyphs = glyphUniverse();
 const text = glyphs.join("");
+const latinGlyphs = glyphs.filter((ch) => ch.codePointAt(0) < 0x2e80);
 
 mkdirSync(outDir, { recursive: true });
 
@@ -35,30 +73,37 @@ const manifestFonts = [];
 let totalBytes = 0;
 
 for (const { family, weights } of FONT_MATRIX) {
+  const isCjk = family.startsWith("Noto ");
+  const chunks = chunkGlyphs(isCjk ? glyphs : latinGlyphs);
   for (const weight of weights) {
-    const css = await fetchCss(family, weight, text);
-    const blocks = css.match(/@font-face\s*\{[^}]*\}/g) ?? [];
-    if (blocks.length === 0) throw new Error(`css2 ${family} ${weight}: no @font-face in response`);
-    if (blocks.length > 1) throw new Error(`css2 ${family} ${weight}: split into ${blocks.length} blocks — multi-block responses need unicode-range handling the generator does not have`);
-    for (const block of blocks) {
-      const url = block.match(/url\((https:[^)]+)\)/)?.[1];
+    let blockCount = 0;
+    for (let idx = 0; idx < chunks.length; idx++) {
+      const chunk = chunks[idx];
+      const css = await fetchCss(family, weight, chunk.join(""));
+      const blocks = css.match(/@font-face\s*\{[^}]*\}/g) ?? [];
+      if (blocks.length === 0) throw new Error(`css2 ${family} ${weight}: no @font-face in response`);
+      if (blocks.length > 1) throw new Error(`css2 ${family} ${weight}: split into ${blocks.length} blocks — multi-block responses need unicode-range handling the generator does not have`);
+      const url = blocks[0].match(/url\((https:[^)]+)\)/)?.[1];
       if (!url) throw new Error(`css2 ${family} ${weight}: no font url in block`);
-      const name = `${slug(family)}-${weight}.woff2`;
+      const suffix = chunks.length > 1 ? `-${idx + 1}` : "";
+      const name = `${slug(family)}-${weight}${suffix}.woff2`;
       const res = await fetch(url, { headers: { "User-Agent": UA } });
       if (!res.ok) throw new Error(`download ${name}: HTTP ${res.status}`);
       const bytes = Buffer.from(await res.arrayBuffer());
       writeFileSync(join(outDir, name), bytes);
       totalBytes += bytes.length;
       manifestFonts.push({ family, weight, file: name, bytes: bytes.length });
+      const rangeLine = chunks.length > 1 ? `\n  unicode-range: ${unicodeRange(chunk)};` : "";
       cssBlocks.push(`@font-face {
   font-family: "${family}";
   font-style: normal;
   font-weight: ${weight};
   font-display: swap;
-  src: url("./fonts/${name}") format("woff2");
+  src: url("./fonts/${name}") format("woff2");${rangeLine}
 }`);
+      blockCount += 1;
     }
-    console.log(`${family} ${weight}: ${blocks.length} block(s)`);
+    console.log(`${family} ${weight}: ${blockCount} block(s)`);
   }
 }
 

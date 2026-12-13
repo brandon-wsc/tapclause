@@ -1,5 +1,7 @@
 import annualFeesWaivers from "../../../skills/tapclause/references/annual-fees-waivers.md";
 import issuerConventions from "../../../skills/tapclause/references/issuer-conventions.md";
+import japanAndOtaBooking from "../../../skills/tapclause/references/japan-and-ota-booking.md";
+import northboundMainlandSpend from "../../../skills/tapclause/references/northbound-mainland-spend.md";
 import postingCapsWindows from "../../../skills/tapclause/references/posting-caps-windows.md";
 import rewardCurrencies from "../../../skills/tapclause/references/reward-currencies.md";
 import settlementAndFx from "../../../skills/tapclause/references/settlement-and-fx.md";
@@ -32,6 +34,8 @@ export type GetGuideResult =
 const RAW_GUIDES: Record<string, string> = {
   "annual-fees-waivers": annualFeesWaivers,
   "issuer-conventions": issuerConventions,
+  "japan-and-ota-booking": japanAndOtaBooking,
+  "northbound-mainland-spend": northboundMainlandSpend,
   "posting-caps-windows": postingCapsWindows,
   "reward-currencies": rewardCurrencies,
   "settlement-and-fx": settlementAndFx,

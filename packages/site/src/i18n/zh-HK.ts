@@ -479,6 +479,44 @@ export const zhHK = {
           },
         ],
       },
+      "northbound-mainland-spend": {
+        title: "北上消費信用卡攻略：AlipayHK、內地支付寶／微信綁卡與銀聯雙幣卡結算規則",
+        summary:
+          "拆解香港人北上消費 4 種付款路徑嘅結算貨幣、手續費疊加同回贈分類：AlipayHK／WeChat Pay HK 跨境、內地版綁香港 Visa／Mastercard、銀聯雙幣卡人民幣直扣，同美團／高鐵伏位。",
+        faqs: [
+          {
+            q: "北上用 AlipayHK 或 WeChat Pay HK 掃碼，計唔計「海外簽賬」或「外幣簽賬」？",
+            a: "通常唔計。香港版電子錢包會先喺錢包內將人民幣兌成港幣，再向香港信用卡扣本地港幣（local_hkd）電子錢包簽賬，唔會觸發外幣簽賬（non_hkd）回贈，部分卡更可能將電子錢包排除於基本回贈之外。",
+          },
+          {
+            q: "內地版支付寶／微信支付綁香港 Visa 或 Mastercard 有咩手續費伏位？",
+            a: "單筆簽賬超過內地平台免手續費門檻時，平台可能會收取外卡服務費（常見約 3%，以 App 實時顯示為準），同時香港發卡行亦會按人民幣外幣結算收取外幣交易手續費（fx_fee），兩重收費疊加隨時大過回贈。",
+          },
+          {
+            q: "北上用銀聯雙幣卡同 Visa／Mastercard 有咩最大分別？",
+            a: "銀聯雙幣卡喺內地以人民幣結算時會直接入人民幣戶口，一般唔收外幣兌換手續費，亦避開 Visa／Mastercard 嘅港幣跨境費；但要留意人民幣戶口需另行以人民幣或指定渠道還款，同埋各卡對人民幣簽賬嘅上限條款。",
+          },
+        ],
+      },
+      "japan-and-ota-booking": {
+        title: "日本旅行、Suica 增值同旅遊平台（Agoda／Trip.com／Klook）簽賬規則與 CBF 陷阱",
+        summary:
+          "拆解香港人去日本旅行同喺海外 OTA 訂機票酒店嘅簽賬機制：實體碌卡 vs Apple Pay Suica／PASMO／ICOCA 增值、PayPay（AlipayHK／八達通 App）跨境、日本退稅匯差，同 OTA 港幣結算 CBF 伏位。",
+        faqs: [
+          {
+            q: "喺香港或日本用 Apple Pay 增值 Suica／PASMO／ICOCA，計實體海外定網上簽賬？",
+            a: "Suica／PASMO／ICOCA 屬於手機 App 內日圓增值（non_hkd），唔係實體店海外 POS 簽賬。唔同銀行分類差異好大：有啲當外幣網購或日本簽賬，亦有銀行歸類為交通／電子錢包增值而排除回贈，碌之前要查清楚該卡嘅 channel 同 exclusion 條款。",
+          },
+          {
+            q: "喺 Agoda、Booking.com、Trip.com 或 Klook 用港幣俾錢，點解都會中手續費？",
+            a: "呢類海外旅遊平台好多時商戶收單行註冊喺香港以外，就算揀港幣結算，喺 Visa／Mastercard 系統入面都屬於「海外商戶港幣簽賬（hkd_outside_hk）」，除咗可能觸發跨境港幣交易費（CBF，常見約 1%），亦因為唔係外幣結算而食唔到外幣回贈。",
+          },
+          {
+            q: "日本用 PayPay 二維碼（經 AlipayHK 或八達通 App）俾錢，計唔計日本外幣簽賬回贈？",
+            a: "唔計。經 AlipayHK 掃 PayPay 會先兌成港幣再扣信用卡本地電子錢包；經八達通 App（八達通銀包或手機八達通）掃 PayPay 則係扣港幣八達通餘額，信用卡回贈只取決於上游增值（如 AAVS／手機八達通增值）條款——兩者都唔屬於日圓外幣（non_hkd）簽賬。",
+          },
+        ],
+      },
     },
   },
   notFound: {

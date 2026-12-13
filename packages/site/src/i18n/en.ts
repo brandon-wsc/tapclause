@@ -481,6 +481,44 @@ export const en: UI = {
           },
         ],
       },
+      "northbound-mainland-spend": {
+        title: "Mainland China & Northbound Spending Rails for HK Cards",
+        summary:
+          "How Hong Kong credit cards settle in Mainland China: AlipayHK / WeChat Pay HK cross-border HKD billing, Mainland Alipay / WeChat Pay foreign-card surcharges, and UnionPay Dual Currency RMB settlement.",
+        faqs: [
+          {
+            q: "Does paying in Mainland China via AlipayHK or WeChat Pay HK count as overseas foreign-currency spend?",
+            a: "Usually no. HK wallets convert RMB to HKD inside the wallet and bill your Hong Kong card as a local HKD e-wallet charge (local_hkd), which fails non_hkd overseas rates and may hit e-wallet exclusions.",
+          },
+          {
+            q: "What fee traps apply when binding an HK Visa or Mastercard to Mainland Alipay or WeChat Pay?",
+            a: "Single transactions above the Mainland platform's fee-free threshold can incur a platform foreign-card surcharge (commonly ~3%; verify in-app) on top of your HK issuer's non_hkd FX fee, often outweighing the card rebate.",
+          },
+          {
+            q: "How does a UnionPay Dual Currency card differ for Mainland spending?",
+            a: "CNY transactions post directly to the card's RMB sub-account, generally avoiding FX conversion fees and Visa/Mastercard HKD cross-border fees — though you must repay the RMB sub-account in RMB or via the issuer's conversion channel.",
+          },
+        ],
+      },
+      "japan-and-ota-booking": {
+        title: "Japan Travel, Transit IC Top-Ups & OTA Booking Traps",
+        summary:
+          "Structural rules for Japan travel and overseas OTAs (Agoda, Booking.com, Trip.com, Klook): Apple Pay Suica/PASMO/ICOCA classification, PayPay QR via AlipayHK or Octopus App, tax-free refunds, and OTA HKD CBF traps.",
+        faqs: [
+          {
+            q: "How do Hong Kong issuers classify Apple Pay Suica, PASMO, or ICOCA top-ups?",
+            a: "Mobile IC top-ups settle in JPY as in-app transit reloads, not physical overseas POS spend. Some issuers count them as online or foreign-currency spend while others exclude transit or wallet reloads — always check channel and exclusion terms.",
+          },
+          {
+            q: "Why does paying in HKD on Agoda, Booking.com, Trip.com, or Klook trigger a fee?",
+            a: "Many overseas OTAs acquire outside Hong Kong. Billing in HKD classifies the charge as hkd_outside_hk — risking a Visa/Mastercard Cross-Border Fee (CBF, commonly ~1%) while disqualifying non_hkd overseas bonus rates.",
+          },
+          {
+            q: "Does paying PayPay QR in Japan via AlipayHK or Octopus App earn Japan foreign-currency card rebates?",
+            a: "No. AlipayHK converts JPY to HKD and bills your card as a local HKD e-wallet charge, while Octopus App draws from HKD Octopus balance (so any card rebate depends only on upstream AAVS or Octopus top-up terms) — neither counts as JPY (non_hkd) overseas spend.",
+          },
+        ],
+      },
     },
   },
   notFound: {
