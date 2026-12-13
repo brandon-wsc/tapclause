@@ -462,6 +462,25 @@ export const en: UI = {
           },
         ],
       },
+      "welcome-offers-cooling-off": {
+        title: "Welcome Offers, Cooling-Off Periods & Eligible Spend in Hong Kong",
+        summary:
+          "Structural rules behind Hong Kong credit-card welcome offers: new-to-bank vs new-to-card cooling-off clocks, common spend exclusions (e-wallets, Octopus, tax, insurance), approval-date windows, and early-cancellation clawbacks.",
+        faqs: [
+          {
+            q: "How is a Hong Kong credit-card cooling-off period counted?",
+            a: "Definitions vary by issuer and promo. Look-back windows are typically measured backward from the new application or approval date against the issuer's formal account-closure confirmation date — not the day you called to cancel. Always check the current welcome T&C.",
+          },
+          {
+            q: "Which transactions are commonly excluded from eligible welcome spend?",
+            a: "Most Hong Kong welcome-offer T&Cs exclude e-wallet top-ups and P2P transfers (PayMe, AlipayHK, WeChat Pay HK), Octopus AAVS and manual top-ups, online bill payments, tax, insurance premiums, cash advances, and refunded or unposted charges.",
+          },
+          {
+            q: "Does TapClause track live welcome-offer bonuses or issuer cooling-off durations?",
+            a: "No. TapClause's D1 database curates ongoing earn rates, caps, exclusions, and annual fees — not volatile welcome-offer tables. Use this guide as a structural checklist and verify exact durations and spend targets against the issuer's latest T&C.",
+          },
+        ],
+      },
     },
   },
   notFound: {

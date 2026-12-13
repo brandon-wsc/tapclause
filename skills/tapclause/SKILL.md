@@ -96,6 +96,7 @@ Curated HK credit-card domain mechanics live in `references/<slug>.md` (also via
 | `reward-currencies` | HK reward currencies (RC, DBS$, +FUN, yuu), miles programs, conversion friction, setting `assumptions.hkd_per_point` |
 | `settlement-and-fx` | Local HKD vs overseas HKD (`hkd_outside_hk`, CBF) vs non-HKD, DCC traps, setting `currency` + `merchant_outside_hk` |
 | `wallets-and-mcc` | Apple/Google Pay vs AlipayHK/WeChat Pay/PayMe, Octopus AAVS, bill pay, MCC exclusions |
+| `welcome-offers-cooling-off` | HK welcome-offer mechanics: new-to-bank vs new-to-card cooling-off, eligible spend exclusions, approval clocks, clawbacks |
 
 ## Reporting a bad fact
 

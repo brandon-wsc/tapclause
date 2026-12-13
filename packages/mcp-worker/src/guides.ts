@@ -4,6 +4,7 @@ import postingCapsWindows from "../../../skills/tapclause/references/posting-cap
 import rewardCurrencies from "../../../skills/tapclause/references/reward-currencies.md";
 import settlementAndFx from "../../../skills/tapclause/references/settlement-and-fx.md";
 import walletsAndMcc from "../../../skills/tapclause/references/wallets-and-mcc.md";
+import welcomeOffersCoolingOff from "../../../skills/tapclause/references/welcome-offers-cooling-off.md";
 
 const GUIDE_BASE_URL = "https://tapclause.com/guides";
 const GUIDE_NOTE =
@@ -35,6 +36,7 @@ const RAW_GUIDES: Record<string, string> = {
   "reward-currencies": rewardCurrencies,
   "settlement-and-fx": settlementAndFx,
   "wallets-and-mcc": walletsAndMcc,
+  "welcome-offers-cooling-off": welcomeOffersCoolingOff,
 };
 
 function parseInlineList(value: string): string[] {
