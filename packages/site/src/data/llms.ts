@@ -96,6 +96,8 @@ ${faq}
 - [Guides (English)](${SITE}/en/guides): English Hong Kong credit-card mechanics guides (HTML + raw Markdown)
 - [FAQ (繁體中文，香港)](${SITE}/faq): frequently asked questions in Cantonese
 - [FAQ (English)](${SITE}/en/faq): frequently asked questions in English
+- [Developers / MCP API (繁體中文，香港)](${SITE}/developers): stateless Streamable HTTP MCP & JSON-RPC API guide in Cantonese
+- [Developers / MCP API (English)](${SITE}/en/developers): stateless Streamable HTTP MCP & JSON-RPC API guide in English
 - [Source code](${links.github}): Worker, skill, product spec (docs/PRD.md) and decision records (docs/adr/)
 `;
 

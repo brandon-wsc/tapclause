@@ -28,6 +28,7 @@ export const GET: APIRoute = () => {
     ...bilingualEntries("/guides", latestGuideReviewDate),
     ...guides.flatMap((g) => bilingualEntries(g.htmlPath, g.last_reviewed_at)),
     ...bilingualEntries("/faq", homeLastmod),
+    ...bilingualEntries("/developers", homeLastmod),
   ];
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

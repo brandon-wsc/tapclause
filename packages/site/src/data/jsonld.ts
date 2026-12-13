@@ -379,3 +379,43 @@ export function guideJsonLd(locale: Locale, guide: SiteGuide): object[] {
 
   return nodes;
 }
+
+export function developersPageJsonLd(locale: Locale): object[] {
+  const ui = t(locale);
+  const pageUrl = `${SITE}${localePath(locale, "/developers")}`;
+  const homeUrl = `${SITE}${localePath(locale)}`;
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "@id": `${pageUrl}#article`,
+      headline: ui.developers.heading,
+      description: ui.developers.metaDescription,
+      url: pageUrl,
+      inLanguage: locale,
+      keywords: [
+        "Hong Kong credit card MCP",
+        "HK credit card API",
+        "credit card rebate API Hong Kong",
+        "streamable HTTP MCP server",
+        "stateless MCP server no auth",
+        "Agent Skill",
+        "香港信用卡 MCP",
+        "香港信用卡 API",
+      ],
+      isPartOf: { "@id": `${SITE}/#website` },
+      publisher: { "@id": `${SITE}/#software` },
+      mentions: { "@id": `${SITE}/#mcp` },
+      about: { "@type": "AdministrativeArea", name: "Hong Kong" },
+    },
+    mcpWebApiNode(),
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "TapClause", item: homeUrl },
+        { "@type": "ListItem", position: 2, name: ui.developers.eyebrow, item: pageUrl },
+      ],
+    },
+  ];
+}

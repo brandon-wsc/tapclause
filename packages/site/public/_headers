@@ -39,6 +39,12 @@
 /en/faq
   Link: </llms.txt>; rel="alternate"; type="text/plain", </skill.md>; rel="describedby"; type="text/markdown", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json", </mcp>; rel="service"; type="application/json"
 
+/developers
+  Link: </llms.txt>; rel="alternate"; type="text/plain", </skill.md>; rel="describedby"; type="text/markdown", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json", </mcp>; rel="service"; type="application/json"
+
+/en/developers
+  Link: </llms.txt>; rel="alternate"; type="text/plain", </skill.md>; rel="describedby"; type="text/markdown", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json", </mcp>; rel="service"; type="application/json"
+
 /guides
   Link: </llms.txt>; rel="alternate"; type="text/plain", </skill.md>; rel="describedby"; type="text/markdown", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json", </mcp>; rel="service"; type="application/json"
 
