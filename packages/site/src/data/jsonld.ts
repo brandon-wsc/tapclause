@@ -3,6 +3,17 @@ import { cardPageUrl, catalog, issuerPageUrl, tagPageUrl, tools, type CatalogCar
 import { guideCopy, guidePageUrl, type SiteGuide } from "./guides";
 import { links, SITE, VERSION } from "./links";
 
+function organizationNode(): object {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": `${SITE}/#org`,
+    name: "TapClause",
+    url: `${SITE}/`,
+    sameAs: [links.github],
+  };
+}
+
 function mcpWebApiNode(): object {
   return {
     "@context": "https://schema.org",
@@ -12,7 +23,7 @@ function mcpWebApiNode(): object {
     url: links.mcp,
     documentation: links.serverCard,
     subjectOf: links.skill,
-    provider: { "@id": `${SITE}/#software` },
+    provider: { "@id": `${SITE}/#org` },
     isAccessibleForFree: true,
     areaServed: { "@type": "AdministrativeArea", name: "Hong Kong" },
     potentialAction: {
@@ -79,6 +90,7 @@ export function homeJsonLd(locale: Locale): object[] {
       ],
       featureList: tools.map((tool) => tool.name),
     },
+    organizationNode(),
     mcpWebApiNode(),
   ];
 }
@@ -340,7 +352,7 @@ export function guideJsonLd(locale: Locale, guide: SiteGuide): object[] {
       inLanguage: locale,
       keywords: guide.keywords,
       isPartOf: { "@id": `${SITE}/#website` },
-      publisher: { "@id": `${SITE}/#software` },
+      publisher: { "@id": `${SITE}/#org` },
       mentions: { "@id": `${SITE}/#mcp` },
       about: { "@type": "AdministrativeArea", name: "Hong Kong" },
       encoding: {
@@ -349,6 +361,7 @@ export function guideJsonLd(locale: Locale, guide: SiteGuide): object[] {
         contentUrl: guide.url,
       },
     },
+    organizationNode(),
     mcpWebApiNode(),
     {
       "@context": "https://schema.org",
@@ -404,10 +417,11 @@ export function developersPageJsonLd(locale: Locale): object[] {
         "香港信用卡 API",
       ],
       isPartOf: { "@id": `${SITE}/#website` },
-      publisher: { "@id": `${SITE}/#software` },
+      publisher: { "@id": `${SITE}/#org` },
       mentions: { "@id": `${SITE}/#mcp` },
       about: { "@type": "AdministrativeArea", name: "Hong Kong" },
     },
+    organizationNode(),
     mcpWebApiNode(),
     {
       "@context": "https://schema.org",

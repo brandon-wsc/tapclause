@@ -121,9 +121,9 @@ export const en: UI = {
     empty: "—",
   },
   cardDetail: {
-    metaTitleSuffix: "Rates, Caps, Annual Fee & Terms — TapClause",
+    metaTitleSuffix: "Rates & Terms — TapClause",
     metaDescription:
-      "Structured Hong Kong credit-card fact sheet for {name} ({issuer}): rebate rates, caps, annual fee waiver policy, FX/CBF fees, and exclusions with official T&C sources.",
+      "{name} ({issuer}) HK credit-card facts: rebate rates, caps, annual fee waiver, FX/CBF fees, and exclusions with official T&C sources.",
     heroNote: "Checked {date} against official {issuer} terms. Facts only — TapClause never ranks cards.",
     aliasesLabel: "Also known as: ",
     verifiedLabel: "Verified",
@@ -213,7 +213,7 @@ export const en: UI = {
   cardsFacet: {
     tagMetaTitle: "{tag} Hong Kong Credit Cards: Rates & Terms — TapClause",
     tagMetaDescription:
-      "Hong Kong credit cards earning rewards on {tag} spend: rebate rates, caps, minimum spend, and official T&C sources. Facts only — never rankings.",
+      "Hong Kong credit cards earning {tag} rewards: rebate rates, caps, minimum spend, and official T&C sources. Facts only — never rankings.",
     tagHeading: "{tag} Credit Cards",
     tagLede:
       "Hong Kong credit cards in TapClause with active rates tagged {tag}, listed alphabetically by issuer and card name. Facts only — never rankings.",

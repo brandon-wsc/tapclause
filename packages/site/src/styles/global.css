@@ -318,12 +318,12 @@ html[lang="en"] .eyebrow { font-family: var(--font-mono); font-size: var(--text-
 .guide-ref-head { max-width: 50rem; margin: var(--space-xl) 0 var(--space-md); padding-top: var(--space-lg); border-top: var(--rule-heavy) solid var(--color-ink); }
 .guide-ref-head h2 { font-size: var(--text-lg); margin-bottom: var(--space-2xs); }
 .guide-ref-head p { margin: 0; font-size: var(--text-sm); color: var(--color-muted); }
-.guide-ref-en .guide-prose > h1:first-child { display: none; }
-.guide-ref-zh-HK .guide-prose > h1:first-child { font-size: var(--text-xl); margin-bottom: var(--space-md); color: var(--color-ink); }
+.guide-ref-en .guide-prose > h2:first-child { display: none; }
+.guide-ref-zh-HK .guide-prose > h2:first-child { font-size: var(--text-xl); margin-bottom: var(--space-md); color: var(--color-ink); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .guide-prose { max-width: 50rem; }
-.guide-prose h1 { font-size: clamp(1.9rem, 1.4rem + 2vw, 2.75rem); line-height: 1.15; margin-bottom: var(--space-lg); }
-.guide-prose h2 { font-size: var(--text-xl); line-height: 1.3; margin: var(--space-2xl) 0 var(--space-sm); padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule-2); }
+.guide-prose h2 { font-size: clamp(1.9rem, 1.4rem + 2vw, 2.75rem); line-height: 1.15; margin-bottom: var(--space-lg); }
+.guide-prose h3 { font-size: var(--text-xl); line-height: 1.3; margin: var(--space-2xl) 0 var(--space-sm); padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule-2); }
 .guide-prose p { margin: 0 0 var(--space-md); color: var(--color-ink-2); }
 .guide-prose ul, .guide-prose ol { margin: 0 0 var(--space-md); padding-left: 1.35rem; color: var(--color-ink-2); }
 .guide-prose li { margin-bottom: var(--space-xs); }

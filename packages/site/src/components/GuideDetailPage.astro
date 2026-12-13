@@ -13,12 +13,18 @@ const mdModules = import.meta.glob<MarkdownInstance<Record<string, unknown>>>(
   { eager: true },
 );
 
-const contentBySlug = new Map(
+const mdBySlug = new Map(
   Object.entries(mdModules).map(([path, mod]) => {
     const slug = (path.split("/").pop() ?? "").replace(/\.md$/, "");
-    return [slug, mod.Content];
+    return [slug, mod];
   }),
 );
+
+function demoteHeadings(html: string): string {
+  return html.replace(/<(\/?)h([1-5])(?=[\s>])/g, (_, slash: string, level: string) => {
+    return `<${slash}h${Number(level) + 1}`;
+  });
+}
 
 interface Props {
   locale: Locale;
@@ -28,8 +34,9 @@ interface Props {
 const { locale, guide } = Astro.props;
 const ui = t(locale);
 const copy = guideCopy(locale, guide);
-const Content = contentBySlug.get(guide.slug);
-if (!Content) throw new Error(`Missing compiled markdown for guide: ${guide.slug}`);
+const md = mdBySlug.get(guide.slug);
+if (!md) throw new Error(`Missing compiled markdown for guide: ${guide.slug}`);
+const proseHtml = demoteHeadings(await md.compiledContent());
 const otherGuides = guides.filter((g) => g.slug !== guide.slug);
 const home = localePath(locale);
 const guidesHome = guidePagePath(locale);
@@ -84,9 +91,7 @@ const guidesHome = guidePagePath(locale);
           </div>
           <details class="card-clauses-toggle guide-ref-toggle">
             <summary>{ui.guides.referenceToggle}</summary>
-            <div class="guide-prose" lang="en">
-              <Content />
-            </div>
+            <div class="guide-prose" lang="en" set:html={proseHtml} />
           </details>
         </section>
 

@@ -211,7 +211,7 @@ export const zhHK = {
   cardsFacet: {
     tagMetaTitle: "{tag}信用卡回贈與條款事實 — TapClause",
     tagMetaDescription:
-      "香港{tag}簽賬信用卡嘅回贈比率、上限、最低簽賬同官方條款來源一覽。只列事實，唔做排名。",
+      "香港{tag}信用卡嘅回贈比率、上限、最低簽賬同官方條款來源一覽。只列事實，唔做排名。",
     tagHeading: "{tag}信用卡",
     tagLede:
       "以下係 TapClause 目前收錄有 {tag} 類別回贈嘅香港信用卡，按發卡行同卡名排列。只列公開條款事實，唔代表推薦或排名。",
