@@ -1,4 +1,6 @@
 import annualFeesWaivers from "../../../skills/tapclause/references/annual-fees-waivers.md";
+import billsTaxInsurance from "../../../skills/tapclause/references/bills-tax-insurance.md";
+import hkEverydayMccTraps from "../../../skills/tapclause/references/hk-everyday-mcc-traps.md";
 import issuerConventions from "../../../skills/tapclause/references/issuer-conventions.md";
 import japanAndOtaBooking from "../../../skills/tapclause/references/japan-and-ota-booking.md";
 import northboundMainlandSpend from "../../../skills/tapclause/references/northbound-mainland-spend.md";
@@ -33,6 +35,8 @@ export type GetGuideResult =
 
 const RAW_GUIDES: Record<string, string> = {
   "annual-fees-waivers": annualFeesWaivers,
+  "bills-tax-insurance": billsTaxInsurance,
+  "hk-everyday-mcc-traps": hkEverydayMccTraps,
   "issuer-conventions": issuerConventions,
   "japan-and-ota-booking": japanAndOtaBooking,
   "northbound-mainland-spend": northboundMainlandSpend,

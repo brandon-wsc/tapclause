@@ -519,6 +519,44 @@ export const en: UI = {
           },
         ],
       },
+      "bills-tax-insurance": {
+        title: "Bills, Tax, Insurance, Tuition & Rent Payment Mechanics in Hong Kong",
+        summary:
+          "How the same Hong Kong bill is classified across four payment channels (e-banking bill pay, direct merchant portal, card Autopay, and third-party rent/bill platforms), plus traps on IRD tax, insurance, medical bills, and merchant instalments.",
+        faqs: [
+          {
+            q: "Why do e-banking bill payments for tax, insurance, or utilities usually earn no rebate?",
+            a: "E-banking bill payments route through the bank's internal bill-pay rail rather than card-network retail, so most cards exclude them from base rebates and welcome spend unless a dedicated bill-pay rate or registered seasonal tax promo applies.",
+          },
+          {
+            q: "Is paying insurance directly on an insurer's website different from e-banking bill pay?",
+            a: "Yes — direct online payment passes the insurer's MCC whereas e-banking uses the bank's bill-pay rail. However, many issuers still exclude insurance MCCs or cap them separately, and treatment can differ across first-year, renewal, and savings policies.",
+          },
+          {
+            q: "How should you evaluate paying Hong Kong rent via third-party platforms like KeyChain Pay or RentSmart?",
+            a: "Third-party rent platforms charge a percentage service fee and post under a platform or property-management MCC. Always net the live platform fee against the card's verified rebate and check whether the issuer excludes that MCC.",
+          },
+        ],
+      },
+      "hk-everyday-mcc-traps": {
+        title: "Hong Kong Everyday MCC Grey Areas: Food Delivery, Hotel Dining & Supermarkets",
+        summary:
+          "Common Hong Kong MCC traps across KeeTa and Foodpanda food delivery, hotel restaurants, bakeries and fast food, department-store supermarkets (SOGO, YATA, AEON), online grocers (HKTVmall, PNS), and Apple Store pre-authorisations.",
+        faqs: [
+          {
+            q: "Do KeeTa or Foodpanda orders count as online spend or dining spend?",
+            a: "Issuers split on food delivery apps: some classify them as online spend, some as dining, and some exclude specific platforms or e-wallet checkouts (such as AlipayHK). Also check whether the platform settles locally or triggers hkd_outside_hk fees.",
+          },
+          {
+            q: "Why do hotel restaurants, bakeries, or fast-food outlets sometimes miss dining bonus rates?",
+            a: "Restaurants inside hotels frequently settle under a hotel/lodging MCC rather than a standalone restaurant MCC, and many Hong Kong dining rates explicitly exclude hotel dining, banquets, bakeries, fast food, and private clubs.",
+          },
+          {
+            q: "Do supermarkets inside SOGO, YATA, or AEON — or online grocers like HKTVmall and PNS — earn supermarket rates?",
+            a: "Supermarkets inside department stores often settle under the parent department-store MCC, while online grocers vary between online, supermarket, and named merchant_list whitelists. Pass the merchant name to TapClause and inspect mcc and merchant_list terms.",
+          },
+        ],
+      },
     },
   },
   notFound: {

@@ -91,6 +91,8 @@ Curated HK credit-card domain mechanics live in `references/<slug>.md` (also via
 | Slug | Covers |
 | --- | --- |
 | `annual-fees-waivers` | HK annual fee waivers and `card_fees.waiver_policy` vocabulary |
+| `bills-tax-insurance` | HK bill-payment channels (e-banking, direct portal, Autopay, rent/bill platforms) for tax (IRD), insurance, utilities, telecom, management fees, tuition, medical, and merchant instalments |
+| `hk-everyday-mcc-traps` | HK everyday MCC grey areas: food delivery (KeeTa/Foodpanda), hotel dining/bakeries/fast food, department-store supermarkets (SOGO/YATA/AEON), online supermarkets (HKTVmall/PNS), and Apple Store/pre-authorisations |
 | `issuer-conventions` | Structural issuer/network rules (HSBC 最紅自主獎賞, DBS 一扣即享, Hang Seng +FUN, UnionPay Dual Currency, principal vs supplementary) |
 | `japan-and-ota-booking` | Japan physical vs Apple Pay Suica/PASMO/ICOCA vs PayPay QR (AlipayHK/Octopus App), tax-free refunds, and overseas OTA (Agoda/Trip.com/Klook) HKD CBF vs prepaid/pay-at-property traps |
 | `northbound-mainland-spend` | Mainland China / northbound rails: AlipayHK/WeChat Pay HK cross-border (`local_hkd`), Mainland Alipay/WeChat bound HK cards, UnionPay Dual Currency RMB sub-account |
