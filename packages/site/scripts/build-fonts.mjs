@@ -25,7 +25,7 @@ async function fetchCss(family, weight, text) {
   return res.text();
 }
 
-const MAX_ENCODED_TEXT_BYTES = 4000;
+const CSS2_TEXT_PARAM_MAX_BYTES = 4000;
 
 function chunkGlyphs(list) {
   const chunks = [];
@@ -33,7 +33,7 @@ function chunkGlyphs(list) {
   let encodedLen = 0;
   for (const ch of list) {
     const len = encodeURIComponent(ch).length;
-    if (current.length > 0 && encodedLen + len > MAX_ENCODED_TEXT_BYTES) {
+    if (current.length > 0 && encodedLen + len > CSS2_TEXT_PARAM_MAX_BYTES) {
       chunks.push(current);
       current = [];
       encodedLen = 0;
@@ -72,9 +72,8 @@ const cssBlocks = [];
 const manifestFonts = [];
 let totalBytes = 0;
 
-for (const { family, weights } of FONT_MATRIX) {
-  const isCjk = family.startsWith("Noto ");
-  const chunks = chunkGlyphs(isCjk ? glyphs : latinGlyphs);
+for (const { family, weights, subset } of FONT_MATRIX) {
+  const chunks = chunkGlyphs(subset === "cjk" ? glyphs : latinGlyphs);
   for (const weight of weights) {
     let blockCount = 0;
     for (let idx = 0; idx < chunks.length; idx++) {
@@ -82,7 +81,7 @@ for (const { family, weights } of FONT_MATRIX) {
       const css = await fetchCss(family, weight, chunk.join(""));
       const blocks = css.match(/@font-face\s*\{[^}]*\}/g) ?? [];
       if (blocks.length === 0) throw new Error(`css2 ${family} ${weight}: no @font-face in response`);
-      if (blocks.length > 1) throw new Error(`css2 ${family} ${weight}: split into ${blocks.length} blocks — multi-block responses need unicode-range handling the generator does not have`);
+      if (blocks.length > 1) throw new Error(`css2 ${family} ${weight}: returned ${blocks.length} @font-face blocks for one chunk — expected exactly one`);
       const url = blocks[0].match(/url\((https:[^)]+)\)/)?.[1];
       if (!url) throw new Error(`css2 ${family} ${weight}: no font url in block`);
       const suffix = chunks.length > 1 ? `-${idx + 1}` : "";

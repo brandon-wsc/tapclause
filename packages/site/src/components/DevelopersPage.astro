@@ -2,6 +2,7 @@
 import SiteFooter from "./SiteFooter.astro";
 import SiteHeader from "./SiteHeader.astro";
 import { tools } from "../data/catalog";
+import { demoCall } from "../data/demo";
 import { developersPageJsonLd } from "../data/jsonld";
 import { links, mcpConfig } from "../data/links";
 import { type Locale, localePath, t } from "../i18n";
@@ -16,10 +17,17 @@ const ui = t(locale);
 const dev = ui.developers;
 const home = localePath(locale);
 
+const scoreRequest = JSON.stringify({
+  jsonrpc: "2.0",
+  id: 1,
+  method: "tools/call",
+  params: { name: "score_candidates", arguments: demoCall },
+});
+
 const curlSnippet = `curl -s ${links.mcp} \\
   -H 'content-type: application/json' \\
   -H 'accept: application/json, text/event-stream' \\
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"score_candidates","arguments":{"amount_hkd":280,"alias":"茶餐廳","merchant":"譚仔","card_ids":["card_hsbc_red","card_aeon"]}}}'`;
+  -d '${scoreRequest}'`;
 
 const fetchSnippet = `const res = await fetch("${links.mcp}", {
   method: "POST",

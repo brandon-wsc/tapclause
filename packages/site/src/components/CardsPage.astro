@@ -2,6 +2,7 @@
 import McpCallout from "./McpCallout.astro";
 import SiteFooter from "./SiteFooter.astro";
 import SiteHeader from "./SiteHeader.astro";
+import { annualFeeDisplay, formatNetwork } from "../data/cardRows";
 import { cardPagePath, catalog, type CatalogCard, issuerPagePath, openOnSnapshot, tagPagePath } from "../data/catalog";
 import { cardsIndexJsonLd } from "../data/jsonld";
 import { type Locale, localePath, t } from "../i18n";
@@ -17,7 +18,6 @@ const cp = ui.cardsPage;
 const cd = ui.cardDetail;
 const home = localePath(locale);
 const tagLabelMap = cd.tagLabels as Record<string, string | undefined>;
-const waiverMap = cd.waiverPolicies as Record<string, string | undefined>;
 const tagOrder = Object.keys(cd.tagLabels);
 
 function tagRank(id: string): number {
@@ -42,18 +42,18 @@ function cardRow(card: CatalogCard) {
       .flatMap((rate) => rate.tags.map((tag) => tag.id)),
   );
   const tagLabels = resolveTags(openTagIds).map((tag) => tag.label);
-  const fee = card.fees.find((f) => f.kind === "annual") ?? null;
+  const fee = annualFeeDisplay(locale, card.fees.find((f) => f.kind === "annual") ?? null);
   return {
     href: cardPagePath(locale, card.slug),
     name: card.name,
     aliases: card.aliases,
     issuer: card.issuer,
-    network: card.network.toUpperCase().split("/").join(" / "),
+    network: formatNetwork(card.network),
     tagIds: [...openTagIds],
     tagLabels,
     generalOnly: tagLabels.length === 0 && openTagIds.has("general"),
-    feeAmount: !fee ? null : fee.feeHkd === null ? cd.feeUnknown : `HK$${fee.feeHkd.toLocaleString("en-US")}`,
-    feeWaiver: fee ? (waiverMap[fee.waiverPolicy] ?? fee.waiverPolicy) : null,
+    feeAmount: fee?.amount ?? null,
+    feeWaiver: fee?.waiver ?? null,
     verified: card.lastVerifiedAt,
   };
 }

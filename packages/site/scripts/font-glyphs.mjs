@@ -14,11 +14,11 @@ export const FONT_DIR_RELATIVE_PATH = join("src", "styles", "fonts");
 const SCAN_EXTENSIONS = new Set([".ts", ".tsx", ".astro", ".css", ".json", ".md"]);
 
 export const FONT_MATRIX = [
-  { family: "IBM Plex Sans", weights: [400, 600] },
-  { family: "IBM Plex Mono", weights: [400, 500, 600] },
-  { family: "Newsreader", weights: [400, 600] },
-  { family: "Noto Sans HK", weights: [400, 600] },
-  { family: "Noto Serif HK", weights: [600] },
+  { family: "IBM Plex Sans", weights: [400, 600], subset: "latin" },
+  { family: "IBM Plex Mono", weights: [400, 500, 600], subset: "latin" },
+  { family: "Newsreader", weights: [400, 600], subset: "latin" },
+  { family: "Noto Sans HK", weights: [400, 600], subset: "cjk" },
+  { family: "Noto Serif HK", weights: [600], subset: "cjk" },
 ];
 
 function* walk(dir) {

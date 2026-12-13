@@ -10,7 +10,6 @@ export const links = {
   llms: `${SITE}/llms.txt`,
   llmsFull: `${SITE}/llms-full.txt`,
   guides: `${SITE}/guides`,
-  developers: `${SITE}/developers`,
   serverCard: `${SITE}/.well-known/mcp/server-card.json`,
   contract: `${GITHUB}/blob/main/skills/tapclause/references/api/contract.md`,
   seedSql: `${GITHUB}/blob/main/seed/seed.sql`,

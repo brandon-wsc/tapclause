@@ -15,8 +15,14 @@ import {
   type CatalogCard,
   type CatalogTag,
 } from "../data/catalog";
+import {
+  annualFeeDisplay,
+  formatNetwork,
+  formatShownRate,
+  termSummaryLines,
+} from "../data/cardRows";
 import { issuerPageJsonLd, tagPageJsonLd } from "../data/jsonld";
-import { type Locale, localePath, t } from "../i18n";
+import { defaultLocale, type Locale, localePath, t } from "../i18n";
 import Base from "../layouts/Base.astro";
 
 interface Props {
@@ -34,46 +40,20 @@ const cf = ui.cardsFacet;
 const home = localePath(locale);
 const cardsHome = cardPagePath(locale);
 const tagLabelMap = cd.tagLabels as Record<string, string | undefined>;
-const waiverMap = cd.waiverPolicies as Record<string, string | undefined>;
-const periodMap = cd.periods as Record<string, string | undefined>;
-
-function formatRate(value: number, unit: string): string {
-  if (unit === "percent") return `${value}%`;
-  const template = cd.rateUnits[unit as keyof typeof cd.rateUnits];
-  return template ? template.replace("{value}", String(value)) : `${value} ${unit}`;
-}
+const catchKinds = new Set<CardTerm["kind"]>(["cap", "min_spend", "registration_required"]);
 
 function summarizeCatches(card: CatalogCard, rates: CardRate[]): string {
   const termById = new Map(card.terms.map((term) => [term.id, term]));
-  const parts: string[] = [];
   const seen = new Set<string>();
   for (const rate of rates) {
     for (const id of rate.termIds) {
-      const term: CardTerm | undefined = termById.get(id);
+      const term = termById.get(id);
       if (!term || !openOnSnapshot(term.effectiveFrom, term.effectiveTo)) continue;
-      let text: string | null = null;
-      if (term.kind === "cap" && term.capHkd !== null) {
-        const cap = term.capHkd.toLocaleString("en-US");
-        const period = term.period ? periodMap[term.period] : undefined;
-        text = period
-          ? cd.capSummary.replace("{cap}", cap).replace("{period}", period)
-          : cd.capNoPeriod.replace("{cap}", cap);
-      } else if (term.kind === "min_spend" && term.thresholdHkd !== null) {
-        const amount = term.thresholdHkd.toLocaleString("en-US");
-        const period = term.period ? periodMap[term.period] : undefined;
-        text = period
-          ? cd.minSpendPeriod.replace("{amount}", amount).replace("{period}", period)
-          : cd.minSpendSummary.replace("{amount}", amount);
-      } else if (term.kind === "registration_required" && term.registerBy) {
-        text = cd.registerBySummary.replace("{date}", term.registerBy);
-      }
-      if (text && !seen.has(text)) {
-        seen.add(text);
-        parts.push(text);
-      }
+      if (!catchKinds.has(term.kind)) continue;
+      for (const line of termSummaryLines(locale, term)) seen.add(line);
     }
   }
-  return parts.join(" · ");
+  return [...seen].join(" · ");
 }
 
 const isTag = kind === "tag" && tag !== undefined;
@@ -81,7 +61,7 @@ const tagLabel = isTag ? (tagLabelMap[tag.id] ?? tag.label) : "";
 const issuerName = issuer ?? "";
 
 const cards = isTag ? cardsForTag(tag.id) : cardsForIssuer(issuerName);
-const path = isTag ? `/cards/tag/${tag.id}` : issuerPagePath("zh-HK", issuerName);
+const path = isTag ? `/cards/tag/${tag.id}` : issuerPagePath(defaultLocale, issuerName);
 const title = isTag
   ? cf.tagMetaTitle.replace("{tag}", tagLabel)
   : cf.issuerMetaTitle.replace("{issuer}", issuerName);
@@ -103,9 +83,11 @@ const rows = cards.map((card) => {
   const matchedRates = isTag
     ? activeRates.filter((r) => r.tags.some((tItem) => tItem.id === tag.id))
     : activeRates;
-  const rateText = matchedRates.map((r) => formatRate(r.value, r.unit)).join(" / ");
+  const rateText = matchedRates
+    .map((r) => formatShownRate(locale, r.value, r.unit))
+    .join(" / ");
   const catchText = isTag ? summarizeCatches(card, matchedRates) : "";
-  const fee = card.fees.find((f) => f.kind === "annual") ?? null;
+  const fee = annualFeeDisplay(locale, card.fees.find((f) => f.kind === "annual") ?? null);
   const tagLabels = [...new Set(activeRates.flatMap((r) => r.tags.map((tItem) => tItem.id)))]
     .filter((id) => id !== "general")
     .map((id) => tagLabelMap[id] ?? id);
@@ -115,16 +97,12 @@ const rows = cards.map((card) => {
     name: card.name,
     issuer: card.issuer,
     issuerHref: issuerPagePath(locale, card.issuer),
-    network: card.network.toUpperCase().split("/").join(" / "),
+    network: formatNetwork(card.network),
     rateText: rateText || cp.empty,
     catchText: catchText || cp.empty,
     tagLabels,
-    feeAmount: !fee
-      ? null
-      : fee.feeHkd === null
-        ? cd.feeUnknown
-        : `HK$${fee.feeHkd.toLocaleString("en-US")}`,
-    feeWaiver: fee ? (waiverMap[fee.waiverPolicy] ?? fee.waiverPolicy) : null,
+    feeAmount: fee?.amount ?? null,
+    feeWaiver: fee?.waiver ?? null,
     verified: card.lastVerifiedAt,
   };
 });
