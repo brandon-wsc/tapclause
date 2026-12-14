@@ -54,7 +54,7 @@
     "Report missing target, `field`, or `claimed_value`": "rejects a report missing target, field, or claimed_value",
     "Report with a non-http(s) `evidence_url` or an over-limit field": "rejects a report with a non-http(s) or overlong evidence_url",
     "Report queue over 500 in 24 h": "rejects new reports once the daily intake cap is hit",
-    "Per-IP budget exceeded (any surface)": "429s /mcp past the per-IP budget before the tool runs",
+    "Per-IP budget exceeded (any tool-bearing surface)": "429s /mcp past the per-IP budget before the tool runs",
     "Admin API non-GET from a cross-site caller": "rejects cross-site POSTs via fetch metadata or Origin",
     "Identical `propose_change` while a twin is in flight": "collapses an identical resubmission while pending",
     "`search_terms` with an empty `query`": "rejects an empty query with invalid_query",
