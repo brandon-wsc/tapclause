@@ -212,7 +212,7 @@ A cleared exclusion is the caller saying "this does not apply", not TapClause de
 | Report missing target, `field`, or `claimed_value` | `ok: false`, `error: "invalid_report"` |
 | Report with a non-http(s) `evidence_url` or an over-limit field | `ok: false`, `error: "invalid_report"` |
 | Report queue over 500 in 24 h | `ok: false`, `error: "invalid_report"` — try again later |
-| Per-IP budget exceeded (any surface) | HTTP `429` before the tool runs — best-effort, per Worker isolate |
+| Per-IP budget exceeded (any tool-bearing surface) | HTTP `429` before the tool runs — best-effort, per Worker isolate |
 | Admin API non-GET from a cross-site caller | HTTP `403` — `Sec-Fetch-Site`/`Origin` must say same-origin |
 | Identical `propose_change` while a twin is in flight | `ok: true` with the twin's `proposal_id`, `deduplicated: true`, `status` — no second row; a twin is in flight while `pending` or claimed mid-approve; after the owner decides, identical content is a new proposal ([ADR 0028](adr/0028-proposal-intake-dedup.md)) |
 

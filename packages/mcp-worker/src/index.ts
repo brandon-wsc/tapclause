@@ -355,18 +355,28 @@ async function handleAdminApi(
   return handleAdminAuthedRoute(request, env, url, email, path);
 }
 
-function handleMcp(
+function withAllowHeaderOn405(res: Response, method: string): Response {
+  if (res.status !== 405 || method === "POST") return res;
+  // RFC 9110 requires an Allow header on 405; the handler omits it.
+  const headers = new Headers(res.headers);
+  headers.set("Allow", "POST, OPTIONS");
+  return new Response(method === "HEAD" ? null : res.body, {
+    status: 405,
+    headers,
+  });
+}
+
+async function handleMcp(
   request: Request,
   env: Env,
   usage: ToolUsage,
   body: McpBody,
 ): Promise<Response> {
   if (
+    request.method === "POST" &&
     rateLimited(`mcp:${clientIp(request)}`, RATE.mcp.limit, RATE.mcp.windowMs)
   ) {
-    return Promise.resolve(
-      new Response("Too many requests", { status: 429 }),
-    );
+    return new Response("Too many requests", { status: 429 });
   }
   const mcp = createMcpHandler(
     () =>
@@ -380,12 +390,14 @@ function handleMcp(
       ),
     {
       route: "/mcp",
+      corsOptions: { methods: "POST, OPTIONS" },
     },
   );
-  return mcp.fetch(
+  const res = await mcp.fetch(
     request,
     body.parsed ? { parsedBody: body.value } : undefined,
   );
+  return withAllowHeaderOn405(res, request.method);
 }
 
 async function maintainerAuthorized(
