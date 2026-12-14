@@ -396,10 +396,28 @@ describe("mcp session wiring", () => {
     };
     expect(body.result?.structuredContent?.ok).toBe(true);
   });
+
+  it("405s non-POST /mcp methods with an Allow header", async () => {
+    for (const method of ["GET", "HEAD", "PUT", "PATCH", "DELETE"]) {
+      const res = await call("/mcp", { method });
+      expect(res.status).toBe(405);
+      expect(res.headers.get("allow")).toBe("POST, OPTIONS");
+    }
+    const get = await call("/mcp", { method: "GET" });
+    expect(get.headers.get("access-control-allow-origin")).toBe("*");
+    expect(get.headers.get("access-control-allow-methods")).toBe(
+      "POST, OPTIONS",
+    );
+    expect(get.headers.get("content-type")).toContain("application/json");
+    const head = await call("/mcp", { method: "HEAD" });
+    expect(await head.text()).toBe("");
+    const preflight = await call("/mcp", { method: "OPTIONS" });
+    expect(preflight.status).not.toBe(405);
+  });
 });
 
-// PRD §6: the per-IP budget applies to every surface — /mcp answers 429
-// before the tool runs once the window is spent.
+// PRD §6: the per-IP budget applies to tool-bearing requests — /mcp answers
+// 429 before the tool runs once the window is spent.
 describe("public surface budget", () => {
   it("429s /mcp past the per-IP budget before the tool runs", async () => {
     const ip = { "CF-Connecting-IP": "10.0.0.20" };
@@ -409,6 +427,14 @@ describe("public surface budget", () => {
       last = res.status;
     }
     expect(last).toBe(429);
+  });
+
+  it("keeps the 405 for non-POST /mcp requests after the budget is spent", async () => {
+    const ip = { "CF-Connecting-IP": "10.0.0.22" };
+    for (let i = 0; i < 121; i++) await call("/mcp", post({}, ip));
+    const res = await call("/mcp", { method: "GET", headers: ip });
+    expect(res.status).toBe(405);
+    expect(res.headers.get("allow")).toBe("POST, OPTIONS");
   });
 });
 
