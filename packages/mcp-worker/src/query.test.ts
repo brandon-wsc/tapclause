@@ -373,6 +373,7 @@ describe("search_terms", () => {
     );
     expect(res.ok).toBe(true);
     if (!res.ok || !("candidates" in res)) return;
+    expect(res.provenance).toMatchObject({ kind: "no-facts", illustrative: false });
     expect(res.candidates).toEqual([
       {
         term_id: "term_hsbc_register",
@@ -1998,6 +1999,36 @@ describe("per-record provenance — ADR 0005", () => {
     expect(res.provenance).toMatchObject({ kind: "mixed-seed" });
   });
 
+  it("reads no-facts with illustrative false when a payload carries no fact rows", async () => {
+    const tags = await listTags(env.DB, { limit: 3 });
+    expect(tags.ok).toBe(true);
+    if (tags.ok) {
+      expect(tags.provenance).toMatchObject({ kind: "no-facts", illustrative: false });
+    }
+
+    const aliases = await resolveAlias(env.DB, { query: "hsbc" });
+    expect(aliases.ok).toBe(true);
+    if (aliases.ok) {
+      expect(aliases.provenance).toMatchObject({ kind: "no-facts", illustrative: false });
+    }
+
+    const empty = await lookupRates(env.DB, { tag_id: "nonexistent_tag" });
+    expect(empty.ok).toBe(true);
+    if (empty.ok) {
+      expect(empty.provenance).toMatchObject({ kind: "no-facts", illustrative: false });
+    }
+
+    const report = await reportIssue(env.DB, {
+      card_id: "card_hsbc_red",
+      field: "note",
+      claimed_value: "test",
+    });
+    expect(report.ok).toBe(true);
+    if (report.ok) {
+      expect(report.provenance).toMatchObject({ kind: "no-facts", illustrative: false });
+    }
+  });
+
   it("marks a record missing either evidence column as illustrative", async () => {
     await env.DB.prepare(
       "INSERT INTO rates (id, card_id, kind, value, unit, source_url, " +
@@ -2727,13 +2758,13 @@ describe("shared envelope — PRD §4", () => {
     const filtered = await lookupRates(env.DB, {});
     expect(filtered.ok).toBe(false);
     if (filtered.ok) return;
-    expect(filtered.provenance.kind).toBe("synthetic-seed");
+    expect(filtered.provenance).toMatchObject({ kind: "no-facts", illustrative: false });
     expect(filtered.seed_as_of).toBe("2026-11-01");
 
     const missing = await getTerm(env.DB, "term_nope");
     expect(missing.ok).toBe(false);
     if (!missing.ok) {
-      expect(missing.provenance.kind).toBe("synthetic-seed");
+      expect(missing.provenance).toMatchObject({ kind: "no-facts", illustrative: false });
       expect(missing.seed_as_of).toBe("2026-11-01");
     }
   });

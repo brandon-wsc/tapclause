@@ -10,7 +10,7 @@ Every payload carried the same hard-coded envelope — `provenance.kind: "synthe
 
 1. `illustrative` is a per-record property. A rate or term is **verified** when `source_url` is a real URL — anything but the seed placeholder host `example.invalid` — and `last_verified_at` is set. Everything else is `illustrative: true`.
 2. `lookup_rates`, `get_card`, and `score_candidates` rows echo `source_url`, `last_verified_at`, and `illustrative`; `get_term` adds `illustrative` to the returned term record.
-3. The envelope `provenance` summarizes the fact records the payload returned: `cited-seed` (`illustrative: false`) when all are verified, `mixed-seed` (`illustrative: true`) when some are, and `synthetic-seed` (`illustrative: true`) when all are — or when the payload carries no fact records (errors, empty pages, tag and alias lists, report acknowledgements).
+3. The envelope `provenance` summarizes the fact records the payload returned: `cited-seed` (`illustrative: false`) when all are verified, `mixed-seed` (`illustrative: true`) when some are, `synthetic-seed` (`illustrative: true`) when all returned fact records are unverified, and `no-facts` (`illustrative: false`) when the payload carries no fact records at all (errors, empty pages, tag and alias lists, `search_terms` / `search_cards` `candidates` pointers, report acknowledgements).
 4. No `verified` column is added to the schema: verification is derived from the two existing evidence columns, so a record becomes cited by carrying a real source and a check date, not by a separate flag an approver could forget to set.
 
 ## Consequences
