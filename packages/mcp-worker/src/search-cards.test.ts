@@ -106,6 +106,7 @@ describe("search_cards", () => {
     );
     expect(res.ok).toBe(true);
     if (!res.ok || !("candidates" in res)) return;
+    expect(res.provenance).toMatchObject({ kind: "no-facts", illustrative: false });
     expect(res.candidates).toEqual([
       {
         card_id: "card_hsbc_red",

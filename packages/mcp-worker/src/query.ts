@@ -11,12 +11,18 @@ import { currentBusinessDate, isBusinessDate } from "./time";
 const PLACEHOLDER_HOST = "example.invalid";
 
 export interface Provenance {
-  kind: "synthetic-seed" | "mixed-seed" | "cited-seed";
+  kind: "synthetic-seed" | "mixed-seed" | "cited-seed" | "no-facts";
   illustrative: boolean;
   note: string;
 }
 
-const PROVENANCE: Provenance = {
+const NO_FACTS_PROVENANCE: Provenance = {
+  kind: "no-facts",
+  illustrative: false,
+  note: "No rate, term, or fee records in this payload.",
+};
+
+const SYNTHETIC_PROVENANCE: Provenance = {
   kind: "synthetic-seed",
   illustrative: true,
   note: "No verified issuer figures in this payload. Confirm with the issuer.",
@@ -36,8 +42,11 @@ function isIllustrative(
 }
 
 function provenanceFor(records: { illustrative: boolean }[]): Provenance {
-  if (records.length === 0 || records.every((r) => r.illustrative)) {
-    return PROVENANCE;
+  if (records.length === 0) {
+    return NO_FACTS_PROVENANCE;
+  }
+  if (records.every((r) => r.illustrative)) {
+    return SYNTHETIC_PROVENANCE;
   }
   if (records.every((r) => !r.illustrative)) {
     return {
@@ -237,8 +246,8 @@ function fail(
   seed: string | null = null,
 ): Failure {
   return detail === undefined
-    ? { ok: false, provenance: PROVENANCE, seed_as_of: seed, error }
-    : { ok: false, provenance: PROVENANCE, seed_as_of: seed, error, detail };
+    ? { ok: false, provenance: NO_FACTS_PROVENANCE, seed_as_of: seed, error }
+    : { ok: false, provenance: NO_FACTS_PROVENANCE, seed_as_of: seed, error, detail };
 }
 
 async function seedDate(db: Db): Promise<string | null> {
@@ -836,7 +845,7 @@ function emptyPage(
 ) {
   return {
     ok: true as const,
-    provenance: PROVENANCE,
+    provenance: NO_FACTS_PROVENANCE,
     seed_as_of: seed,
     ...page,
     query,
@@ -986,11 +995,7 @@ async function shapeTermPage(
   if (detail === "candidates") {
     return {
       ...envelope,
-      provenance: provenanceFor(
-        pageRows.map((row) => ({
-          illustrative: isIllustrative(row.source_url, row.last_verified_at),
-        })),
-      ),
+      provenance: NO_FACTS_PROVENANCE,
       candidates: pageRows.map((row) => ({
         term_id: row.id,
         card_id: row.card_id,
@@ -1281,7 +1286,7 @@ async function shapeCardPage<E extends Record<string, unknown>>(
   if (detail === "candidates") {
     return {
       ...envelope,
-      provenance: PROVENANCE,
+      provenance: NO_FACTS_PROVENANCE,
       candidates: pageCards.map((card) => ({
         card_id: card.id,
         similarity: scoreById.get(card.id) ?? null,
@@ -1550,7 +1555,7 @@ export async function listTags(db: Db, input: { limit?: number } = {}) {
     .all<TagRow>();
   return {
     ok: true as const,
-    provenance: PROVENANCE,
+    provenance: NO_FACTS_PROVENANCE,
     seed_as_of: seed,
     ...page,
     total: totalRow?.n ?? 0,
@@ -1624,7 +1629,7 @@ export async function resolveAlias(
   const merged = [...hits.values()];
   return {
     ok: true as const,
-    provenance: PROVENANCE,
+    provenance: NO_FACTS_PROVENANCE,
     seed_as_of: seed,
     query: input.query,
     ...page,
@@ -2397,7 +2402,7 @@ async function insertReport(
 
   return {
     ok: true as const,
-    provenance: PROVENANCE,
+    provenance: NO_FACTS_PROVENANCE,
     seed_as_of: seed,
     report_id: reportId,
   };
