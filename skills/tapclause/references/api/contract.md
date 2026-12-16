@@ -29,7 +29,7 @@ Every rate and term row echoes `source_url`, `last_verified_at`, and its own `il
 - `synthetic-seed` — all returned fact rows are `illustrative` (unverified)
 - `mixed-seed` — some returned rows are verified, some are `illustrative`
 - `cited-seed` — all returned rows are verified
-- `no-facts` — the payload carries no rate or term rows (tag/alias lists, empty pages, errors, report acknowledgements, `search_terms` / `search_cards` `candidates` pointers)
+- `no-facts` — the payload carries no rate, term, or fee rows (tag/alias lists, empty pages, errors, report acknowledgements, `search_terms` / `search_cards` `candidates` pointers)
 
 Cited rows are real issuer figures; `illustrative` rows are still unverified and must never be presented as an issuer's real terms.
 

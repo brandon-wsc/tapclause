@@ -1605,6 +1605,7 @@ describe("contract deltas — PRD v0.4", () => {
     const res = await lookupRates(env.DB, { issuer: "a" });
     expect(res.ok).toBe(true);
     if (!res.ok) return;
+    expect(res.provenance).toMatchObject({ kind: "no-facts", illustrative: false });
     expect(res.total).toBe(0);
     expect(res.records).toEqual([]);
   });
@@ -1680,6 +1681,7 @@ describe("contract deltas — PRD v0.4", () => {
     });
     expect(res.ok).toBe(true);
     if (!res.ok) return;
+    expect(res.provenance).toMatchObject({ kind: "no-facts", illustrative: false });
     expect(res.total).toBe(0);
     expect(res.candidates).toEqual([]);
     expect((res as { unknown_tag_ids?: string[] }).unknown_tag_ids).toEqual([

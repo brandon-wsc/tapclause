@@ -19,7 +19,7 @@ export interface Provenance {
 const NO_FACTS_PROVENANCE: Provenance = {
   kind: "no-facts",
   illustrative: false,
-  note: "No rate or term records in this payload.",
+  note: "No rate, term, or fee records in this payload.",
 };
 
 const SYNTHETIC_PROVENANCE: Provenance = {
