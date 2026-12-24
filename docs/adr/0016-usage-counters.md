@@ -40,12 +40,13 @@ unchanged, and no new ADR is needed.
    | blob2 | surface: `mcp` |
    | blob3 | RPC method: `server/discover` / `initialize` / `tools/list` / `tools/call` / `resources/list` / `resources/read` / `ping` / `notification` / `batch` / `other` / `none` (any JSON array is `batch`, including a homogeneous one) |
    | blob4 | HTTP outcome: `ok` for status < 400, otherwise `error` / `rate_limited` / `unauthorized` / `not_found` |
-   | blob5 | ua_bucket: `claude` / `cursor` / `chatgpt` / `grok` / `inspector` / `scanner` / `python` / `node` / `browser` / `other` / `-` |
+   | blob5 | ua_bucket: `claude` / `cursor` / `chatgpt` / `grok` / `inspector` / `codex` / `vscode` / `gemini` / `cline` / `continue` / `goose` / `scanner` / `probe` / `curl` / `script` / `python` / `node` / `browser` / `other` / `-` |
    | blob6 | coarse geo: `hk` / `other` / `-`, mapped from `request.cf.country` |
    | blob7 | client bucket: legacy `params.clientInfo.name` on `initialize`, or modern per-request `params._meta["io.modelcontextprotocol/clientInfo"]`; `-` when absent |
    | blob8 | traffic_class: `self` / `external`, independent of the UA bucket |
    | blob9 | protocol: `2024-11-05` / `2025-03-26` / `2025-06-18` / `2025-11-25` / `2026-07-28` / `other` / `-` |
    | blob10 | rpc_error: fixed JSON-RPC/HTTP classes (`parse_error` / `invalid_request` / `invalid_params` / `method_not_found` / `method_not_allowed` / `not_acceptable` / `unsupported_media_type` / `payload_too_large` / `unsupported_protocol` / `missing_capability` / `header_mismatch` / `unauthorized` / `not_found` / `rate_limited` / `internal` / `rpc_error` / `stream_error` / `-`) |
+   | blob11 | ua_class: `probe` / `named_client` / `script` / `unknown` |
    | double1 | latency_ms (bounded body read plus time to response object, not stream drain) |
    | index1 | `req_id` — a random uuid per request, used only as AE's sampling key |
 
@@ -66,6 +67,7 @@ unchanged, and no new ADR is needed.
    | blob9 | protocol — same enum as above |
    | blob10 | error class: `-`, a closed domain failure code, `tool_error`, or `thrown` |
    | blob11 | client bucket — the current request's client when the protocol supplies it, otherwise `-` |
+   | blob12 | ua_class: same enum as above |
    | double1 | handler latency_ms |
    | double2 | `result_count`: explicit per-tool primary-record count (`records` / `matches` / `candidates`, selected by `detail` for `search_terms`); successful singleton reads/writes count 1 and domain failures count 0 |
    | index1 | same per-request sampling key; no SQL join is implied |
@@ -125,6 +127,10 @@ unchanged, and no new ADR is needed.
      AND timestamp > NOW() - INTERVAL '7' DAY
    GROUP BY tool ORDER BY calls DESC
    ```
+
+   Historical rows written before `blob11`/`blob12` existed have `''` in
+   `ua_class`. Filter them with `blob12 != ''` (or `blob11 != ''` on
+   `request` rows), or derive the class from `blob5` in SQL.
 
 ## Consequences
 
