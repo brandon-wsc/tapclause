@@ -241,7 +241,6 @@ export function parseCardViewPayload(
     };
   }
 
-  // get_card response shape
   if (isObject(raw.card) && Array.isArray(raw.rates)) {
     const bundle: CardBundleRecord = {
       card: raw.card as unknown as CardInfo,
@@ -262,7 +261,6 @@ export function parseCardViewPayload(
     };
   }
 
-  // search_cards detail: "cards"
   if (Array.isArray(raw.records)) {
     return {
       kind: "cards",
@@ -277,7 +275,6 @@ export function parseCardViewPayload(
     };
   }
 
-  // search_cards detail: "candidates"
   if (Array.isArray(raw.candidates)) {
     const candidates: CardCandidatePointer[] = [];
     for (const item of raw.candidates) {

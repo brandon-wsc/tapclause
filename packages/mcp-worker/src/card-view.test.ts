@@ -241,7 +241,6 @@ describe("card-view model", () => {
   });
 
   it("computes Hong Kong business dates and evaluates effective window boundaries", () => {
-    // 2026-04-01T16:30:00Z is 2026-04-02 00:30 HKT (+08:00)
     expect(todayHkDate(new Date("2026-04-01T16:30:00Z"))).toBe("2026-04-02");
     expect(todayHkDate(new Date("2026-04-01T15:59:59Z"))).toBe("2026-04-01");
 
