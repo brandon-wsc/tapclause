@@ -58,7 +58,10 @@ const RULES = {
 };
 
 function git(...args) {
-  return execFileSync("git", args, { encoding: "utf8" });
+  return execFileSync("git", args, {
+    encoding: "utf8",
+    maxBuffer: 16 * 1024 * 1024,
+  });
 }
 
 function changedFiles() {
