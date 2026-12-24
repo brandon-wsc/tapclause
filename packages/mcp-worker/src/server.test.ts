@@ -4,7 +4,11 @@ import type { D1Migration } from "@cloudflare/vitest-plugin";
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import { buildMaintainerServer } from "./maintainer-server";
 import { PUBLIC_TOOLS } from "./public-tools";
-import { buildServer } from "./server";
+import {
+  buildServer,
+  MCP_APP_MIME_TYPE,
+  SCORE_VIEW_URI,
+} from "./server";
 
 // Wire-level contract specs for PRD v0.4: every tool input schema is strict.
 // A mistyped key (tag instead of tag_id, cards instead of card_ids) must
@@ -342,6 +346,87 @@ describe("strict tool input", () => {
       });
       expect(scored.isError).toBe(true);
       expect(errorText(scored)).toContain("card_ids");
+    } finally {
+      await client.close();
+      await server.close();
+    }
+  });
+});
+
+describe("MCP Apps score-view surface", () => {
+  it("attaches _meta.ui.resourceUri only to score_candidates on public /mcp", async () => {
+    const { client, server } = await connect();
+    try {
+      const { tools } = await client.listTools();
+      for (const tool of tools) {
+        const meta = tool._meta as
+          | { ui?: { resourceUri?: string }; "ui/resourceUri"?: string }
+          | undefined;
+        if (tool.name === "score_candidates") {
+          expect(meta?.ui?.resourceUri).toBe(SCORE_VIEW_URI);
+          expect(meta?.["ui/resourceUri"]).toBe(SCORE_VIEW_URI);
+        } else {
+          expect(meta?.ui).toBeUndefined();
+          expect(meta?.["ui/resourceUri"]).toBeUndefined();
+        }
+      }
+    } finally {
+      await client.close();
+      await server.close();
+    }
+  });
+
+  it("exposes self-contained HTML at ui://tapclause/score-view on public /mcp", async () => {
+    const { client, server } = await connect();
+    try {
+      const { resources } = await client.listResources();
+      const scoreView = resources.find((r) => r.uri === SCORE_VIEW_URI);
+      expect(scoreView).toBeDefined();
+      expect(scoreView?.mimeType).toBe(MCP_APP_MIME_TYPE);
+
+      const read = await client.readResource({ uri: SCORE_VIEW_URI });
+      expect(read.contents).toHaveLength(1);
+      const item = read.contents[0] as {
+        uri: string;
+        mimeType?: string;
+        text?: string;
+        _meta?: { ui?: { csp?: { connectDomains?: string[]; resourceDomains?: string[] }; prefersBorder?: boolean } };
+      };
+      expect(item.uri).toBe(SCORE_VIEW_URI);
+      expect(item.mimeType).toBe(MCP_APP_MIME_TYPE);
+      expect(item._meta?.ui).toEqual({
+        csp: { connectDomains: [], resourceDomains: [] },
+        prefersBorder: true,
+      });
+
+      const html = item.text ?? "";
+      expect(html.startsWith("<!doctype html>")).toBe(true);
+      expect(html).not.toMatch(/<script[^>]+src=/i);
+      expect(html).not.toMatch(/<link[^>]+href=/i);
+      expect(new TextEncoder().encode(html).byteLength).toBeLessThan(800 * 1024);
+    } finally {
+      await client.close();
+      await server.close();
+    }
+  });
+
+  it("keeps /maintainer headless with no _meta.ui and no ui:// resources", async () => {
+    const [clientTransport, serverTransport] =
+      InMemoryTransport.createLinkedPair();
+    const server = buildMaintainerServer(env.DB);
+    await server.connect(serverTransport);
+    const client = new Client({ name: "cardex-test", version: "0.0.0" });
+    await client.connect(clientTransport);
+    try {
+      const { tools } = await client.listTools();
+      for (const tool of tools) {
+        const meta = tool._meta as
+          | { ui?: unknown; "ui/resourceUri"?: unknown }
+          | undefined;
+        expect(meta?.ui).toBeUndefined();
+        expect(meta?.["ui/resourceUri"]).toBeUndefined();
+      }
+      expect(client.getServerCapabilities()?.resources).toBeUndefined();
     } finally {
       await client.close();
       await server.close();

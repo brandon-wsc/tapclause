@@ -135,6 +135,8 @@ export function rpcMethod(body: unknown): string {
     case "initialize":
     case "tools/list":
     case "tools/call":
+    case "resources/list":
+    case "resources/read":
     case "ping":
       return method;
     default:

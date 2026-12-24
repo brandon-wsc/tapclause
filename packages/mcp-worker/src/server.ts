@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
 import type { Db } from "./db.js";
+import { SCORE_VIEW_HTML } from "./generated/score-view-html.js";
 import { getGuide } from "./guides.js";
 
 import {
@@ -163,6 +164,40 @@ export function termIndexDeps(env: TermIndexBindings): TermIndexDeps | null {
   };
 }
 
+export const SCORE_VIEW_URI = "ui://tapclause/score-view";
+export const MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
+
+const SCORE_VIEW_UI_META = {
+  ui: {
+    csp: { connectDomains: [], resourceDomains: [] },
+    prefersBorder: true,
+  },
+};
+
+function registerScoreViewResource(server: McpServer): void {
+  server.registerResource(
+    "score-view",
+    SCORE_VIEW_URI,
+    {
+      title: "TapClause Score View",
+      description:
+        "Inline MCP Apps view for score_candidates showing provenance, verification dates, conditions, issuer links, and issue reporting.",
+      mimeType: MCP_APP_MIME_TYPE,
+      _meta: SCORE_VIEW_UI_META,
+    },
+    () => ({
+      contents: [
+        {
+          uri: SCORE_VIEW_URI,
+          mimeType: MCP_APP_MIME_TYPE,
+          text: SCORE_VIEW_HTML,
+          _meta: SCORE_VIEW_UI_META,
+        },
+      ],
+    }),
+  );
+}
+
 // The public read tools, shared between /mcp and /maintainer (ADR 0002 —
 // the maintainer surface exposes fact reads plus its own write-lite tools).
 // Every input schema is strict: an unrecognized key is an InvalidParams
@@ -172,10 +207,15 @@ export interface SearchDeps {
   cards?: CardSearchDeps | null;
 }
 
+export interface ReadToolOptions {
+  ui?: boolean;
+}
+
 export function registerReadTools(
   server: McpServer,
   db: Db,
   deps: SearchDeps = {},
+  options: ReadToolOptions = {},
 ): void {
   const { terms: searchDeps = null, cards: cardDeps = null } = deps;
   server.registerTool(
@@ -294,6 +334,14 @@ export function registerReadTools(
         limit,
       }),
       annotations: { readOnlyHint: true },
+      ...(options.ui
+        ? {
+            _meta: {
+              ui: { resourceUri: SCORE_VIEW_URI },
+              "ui/resourceUri": SCORE_VIEW_URI,
+            },
+          }
+        : {}),
     },
     async (args) => payload(await scoreCandidates(db, args)),
   );
@@ -337,7 +385,8 @@ export function buildServer(
     { instructions: SERVER_INSTRUCTIONS },
   );
   trackServerTools(server, usage);
-  registerReadTools(server, db, deps);
+  registerReadTools(server, db, deps, { ui: true });
+  registerScoreViewResource(server);
 
   server.registerTool(
     "get_guide",
