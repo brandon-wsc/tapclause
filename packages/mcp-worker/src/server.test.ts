@@ -6,6 +6,7 @@ import { buildMaintainerServer } from "./maintainer-server";
 import { PUBLIC_TOOLS } from "./public-tools";
 import {
   buildServer,
+  CARD_VIEW_URI,
   MCP_APP_MIME_TYPE,
   SCORE_VIEW_URI,
 } from "./server";
@@ -353,18 +354,24 @@ describe("strict tool input", () => {
   });
 });
 
-describe("MCP Apps score-view surface", () => {
-  it("attaches _meta.ui.resourceUri only to score_candidates on public /mcp", async () => {
+describe("MCP Apps inline views surface", () => {
+  it("attaches _meta.ui.resourceUri only to score_candidates, get_card, and search_cards on public /mcp", async () => {
     const { client, server } = await connect();
     try {
       const { tools } = await client.listTools();
+      const expectedUiUri: Record<string, string> = {
+        score_candidates: SCORE_VIEW_URI,
+        get_card: CARD_VIEW_URI,
+        search_cards: CARD_VIEW_URI,
+      };
       for (const tool of tools) {
         const meta = tool._meta as
           | { ui?: { resourceUri?: string }; "ui/resourceUri"?: string }
           | undefined;
-        if (tool.name === "score_candidates") {
-          expect(meta?.ui?.resourceUri).toBe(SCORE_VIEW_URI);
-          expect(meta?.["ui/resourceUri"]).toBe(SCORE_VIEW_URI);
+        const expected = expectedUiUri[tool.name];
+        if (expected) {
+          expect(meta?.ui?.resourceUri).toBe(expected);
+          expect(meta?.["ui/resourceUri"]).toBe(expected);
         } else {
           expect(meta?.ui).toBeUndefined();
           expect(meta?.["ui/resourceUri"]).toBeUndefined();
@@ -376,34 +383,43 @@ describe("MCP Apps score-view surface", () => {
     }
   });
 
-  it("exposes self-contained HTML at ui://tapclause/score-view on public /mcp", async () => {
+  it("exposes self-contained HTML at ui://tapclause/score-view and ui://tapclause/card-view on public /mcp", async () => {
     const { client, server } = await connect();
     try {
       const { resources } = await client.listResources();
-      const scoreView = resources.find((r) => r.uri === SCORE_VIEW_URI);
-      expect(scoreView).toBeDefined();
-      expect(scoreView?.mimeType).toBe(MCP_APP_MIME_TYPE);
+      for (const uri of [SCORE_VIEW_URI, CARD_VIEW_URI]) {
+        const resource = resources.find((r) => r.uri === uri);
+        expect(resource).toBeDefined();
+        expect(resource?.mimeType).toBe(MCP_APP_MIME_TYPE);
 
-      const read = await client.readResource({ uri: SCORE_VIEW_URI });
-      expect(read.contents).toHaveLength(1);
-      const item = read.contents[0] as {
-        uri: string;
-        mimeType?: string;
-        text?: string;
-        _meta?: { ui?: { csp?: { connectDomains?: string[]; resourceDomains?: string[] }; prefersBorder?: boolean } };
-      };
-      expect(item.uri).toBe(SCORE_VIEW_URI);
-      expect(item.mimeType).toBe(MCP_APP_MIME_TYPE);
-      expect(item._meta?.ui).toEqual({
-        csp: { connectDomains: [], resourceDomains: [] },
-        prefersBorder: true,
-      });
+        const read = await client.readResource({ uri });
+        expect(read.contents).toHaveLength(1);
+        const item = read.contents[0] as {
+          uri: string;
+          mimeType?: string;
+          text?: string;
+          _meta?: {
+            ui?: {
+              csp?: { connectDomains?: string[]; resourceDomains?: string[] };
+              prefersBorder?: boolean;
+            };
+          };
+        };
+        expect(item.uri).toBe(uri);
+        expect(item.mimeType).toBe(MCP_APP_MIME_TYPE);
+        expect(item._meta?.ui).toEqual({
+          csp: { connectDomains: [], resourceDomains: [] },
+          prefersBorder: true,
+        });
 
-      const html = item.text ?? "";
-      expect(html.startsWith("<!doctype html>")).toBe(true);
-      expect(html).not.toMatch(/<script[^>]+src=/i);
-      expect(html).not.toMatch(/<link[^>]+href=/i);
-      expect(new TextEncoder().encode(html).byteLength).toBeLessThan(800 * 1024);
+        const html = item.text ?? "";
+        expect(html.startsWith("<!doctype html>")).toBe(true);
+        expect(html).not.toMatch(/<script[^>]+src=/i);
+        expect(html).not.toMatch(/<link[^>]+href=/i);
+        expect(new TextEncoder().encode(html).byteLength).toBeLessThan(
+          800 * 1024,
+        );
+      }
     } finally {
       await client.close();
       await server.close();

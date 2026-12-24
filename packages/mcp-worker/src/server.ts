@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
 import type { Db } from "./db.js";
+import { CARD_VIEW_HTML } from "./generated/card-view-html.js";
 import { SCORE_VIEW_HTML } from "./generated/score-view-html.js";
 import { getGuide } from "./guides.js";
 
@@ -165,16 +166,27 @@ export function termIndexDeps(env: TermIndexBindings): TermIndexDeps | null {
 }
 
 export const SCORE_VIEW_URI = "ui://tapclause/score-view";
+export const CARD_VIEW_URI = "ui://tapclause/card-view";
 export const MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 
-const SCORE_VIEW_UI_META = {
+const APP_VIEW_UI_META = {
   ui: {
     csp: { connectDomains: [], resourceDomains: [] },
     prefersBorder: true,
   },
 };
 
-function registerScoreViewResource(server: McpServer): void {
+function toolUiMeta(enabled: boolean | undefined, resourceUri: string) {
+  if (!enabled) return {};
+  return {
+    _meta: {
+      ui: { resourceUri },
+      "ui/resourceUri": resourceUri,
+    },
+  };
+}
+
+function registerAppViewResources(server: McpServer): void {
   server.registerResource(
     "score-view",
     SCORE_VIEW_URI,
@@ -183,7 +195,7 @@ function registerScoreViewResource(server: McpServer): void {
       description:
         "Inline MCP Apps view for score_candidates showing provenance, verification dates, conditions, issuer links, and issue reporting.",
       mimeType: MCP_APP_MIME_TYPE,
-      _meta: SCORE_VIEW_UI_META,
+      _meta: APP_VIEW_UI_META,
     },
     () => ({
       contents: [
@@ -191,7 +203,29 @@ function registerScoreViewResource(server: McpServer): void {
           uri: SCORE_VIEW_URI,
           mimeType: MCP_APP_MIME_TYPE,
           text: SCORE_VIEW_HTML,
-          _meta: SCORE_VIEW_UI_META,
+          _meta: APP_VIEW_UI_META,
+        },
+      ],
+    }),
+  );
+
+  server.registerResource(
+    "card-view",
+    CARD_VIEW_URI,
+    {
+      title: "TapClause Card View",
+      description:
+        "Inline MCP Apps view for get_card and search_cards showing card rates, three-state annual fees, provenance, issuer links, and issue reporting.",
+      mimeType: MCP_APP_MIME_TYPE,
+      _meta: APP_VIEW_UI_META,
+    },
+    () => ({
+      contents: [
+        {
+          uri: CARD_VIEW_URI,
+          mimeType: MCP_APP_MIME_TYPE,
+          text: CARD_VIEW_HTML,
+          _meta: APP_VIEW_UI_META,
         },
       ],
     }),
@@ -240,6 +274,7 @@ export function registerReadTools(
       description: `One card by id, plus its rate summaries, term ids, and fee records. ${BUSINESS_DATE_NOTE} ${SEED_NOTE}`,
       inputSchema: strictInput({ id: z.string() }),
       annotations: { readOnlyHint: true },
+      ...toolUiMeta(options.ui, CARD_VIEW_URI),
     },
     async (args) => payload(await getCard(db, args.id)),
   );
@@ -305,6 +340,7 @@ export function registerReadTools(
         limit,
       }),
       annotations: { readOnlyHint: true },
+      ...toolUiMeta(options.ui, CARD_VIEW_URI),
     },
     async (args) => payload(await searchCards(db, cardDeps, args)),
   );
@@ -334,14 +370,7 @@ export function registerReadTools(
         limit,
       }),
       annotations: { readOnlyHint: true },
-      ...(options.ui
-        ? {
-            _meta: {
-              ui: { resourceUri: SCORE_VIEW_URI },
-              "ui/resourceUri": SCORE_VIEW_URI,
-            },
-          }
-        : {}),
+      ...toolUiMeta(options.ui, SCORE_VIEW_URI),
     },
     async (args) => payload(await scoreCandidates(db, args)),
   );
@@ -386,7 +415,7 @@ export function buildServer(
   );
   trackServerTools(server, usage);
   registerReadTools(server, db, deps, { ui: true });
-  registerScoreViewResource(server);
+  registerAppViewResources(server);
 
   server.registerTool(
     "get_guide",
