@@ -50,7 +50,7 @@ Product and architecture decisions. STATUS may point here; **ADRs are the record
 | [0043](./0043-card-fact-sheets.md) | Per-card fact sheets generated from the seed snapshot |
 | [0044](./0044-mcp-registry-manifest.md) | MCP registry manifest at the repo root |
 | [0045](./0045-geo-hub-pages-and-developer-api.md) | Faceted card hubs and a developer API page |
-| [0046](./0046-mcp-apps-score-view.md) | MCP Apps inline view for `score_candidates` |
+| [0047](./0047-mcp-apps-inline-views.md) | MCP Apps inline views (`score-view` and `card-view`) |
 
 Gaps in numbering are retired IDs, not missing files.
 
