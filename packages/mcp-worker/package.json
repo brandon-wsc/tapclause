@@ -12,7 +12,8 @@
     "migrate": "wrangler d1 migrations apply cardex-db --local",
     "seed": "wrangler d1 execute cardex-db --local --file ../../seed/seed.sql",
     "types": "wrangler types",
-    "typecheck": "wrangler types && tsc -p tsconfig.json --noEmit",
+    "build:apps": "node scripts/build-apps.mjs",
+    "typecheck": "wrangler types && tsc -p tsconfig.json --noEmit && tsc -p tsconfig.apps.json --noEmit",
     "test": "vitest run",
     "coverage": "vitest run --coverage"
   },
@@ -24,8 +25,10 @@
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "1.4.7",
+    "@modelcontextprotocol/ext-apps": "2.1.0",
     "@types/node": "22.13.14",
     "@vitest/coverage-istanbul": "4.1.11",
+    "esbuild": "0.28.2",
     "fast-check": "4.10.2",
     "tsx": "4.23.15",
     "typescript": "7.0.2",

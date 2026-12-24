@@ -59,7 +59,7 @@ export default defineConfig({
       provider: "istanbul",
       reporter: ["json"],
       include: ["src/**/*.ts"],
-      exclude: ["src/**/*.test.ts", "src/demo.ts", "src/smoke.ts"],
+      exclude: ["src/**/*.test.ts", "src/demo.ts", "src/smoke.ts", "src/generated/**"],
     },
   },
   plugins: [
