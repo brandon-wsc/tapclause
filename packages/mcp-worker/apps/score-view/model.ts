@@ -133,17 +133,22 @@ export function partitionCandidates(
   return { eligible, failed };
 }
 
+export function exclusiveGroupKey(cardId: string, group: string): string {
+  return `${cardId}\0${group}`;
+}
+
 export function sharedExclusiveGroups(
   candidates: readonly CandidateRow[],
 ): Set<string> {
   const counts = new Map<string, number>();
   for (const row of candidates) {
     if (!row.exclusive_group) continue;
-    counts.set(row.exclusive_group, (counts.get(row.exclusive_group) ?? 0) + 1);
+    const key = exclusiveGroupKey(row.card_id, row.exclusive_group);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   const shared = new Set<string>();
-  for (const [group, count] of counts) {
-    if (count > 1) shared.add(group);
+  for (const [key, count] of counts) {
+    if (count > 1) shared.add(key);
   }
   return shared;
 }
@@ -190,7 +195,11 @@ export function isSafeHttpUrl(raw: string | null | undefined): raw is string {
   if (!raw) return false;
   try {
     const parsed = new URL(raw);
-    return parsed.protocol === "https:" || parsed.protocol === "http:";
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      return false;
+    }
+    const host = parsed.hostname.toLowerCase();
+    return host !== "example.invalid" && !host.endsWith(".example.invalid");
   } catch {
     return false;
   }
@@ -216,14 +225,22 @@ function extractTextJson(
   return null;
 }
 
+function unwrapPayload(
+  structuredContent: unknown,
+  content?: readonly { type: string; text?: string }[],
+): Record<string, unknown> | null {
+  const raw = isObject(structuredContent)
+    ? structuredContent
+    : extractTextJson(content);
+  return isObject(raw) ? raw : null;
+}
+
 export function parseScorePayload(
   structuredContent: unknown,
   content?: readonly { type: string; text?: string }[],
 ): ScorePayload | null {
-  const raw = isObject(structuredContent)
-    ? structuredContent
-    : extractTextJson(content);
-  if (!isObject(raw) || typeof raw.ok !== "boolean") return null;
+  const raw = unwrapPayload(structuredContent, content);
+  if (!raw || typeof raw.ok !== "boolean") return null;
   if (!raw.ok) {
     return {
       ok: false,
@@ -240,10 +257,8 @@ export function parseTermPayload(
   structuredContent: unknown,
   content?: readonly { type: string; text?: string }[],
 ): { ok: true; term: TermRecord } | { ok: false; message: string } {
-  const raw = isObject(structuredContent)
-    ? structuredContent
-    : extractTextJson(content);
-  if (!isObject(raw)) return { ok: false, message: "Invalid response" };
+  const raw = unwrapPayload(structuredContent, content);
+  if (!raw) return { ok: false, message: "Invalid response" };
   if (raw.ok === true && isObject(raw.term)) {
     return { ok: true, term: raw.term as unknown as TermRecord };
   }
@@ -255,10 +270,8 @@ export function parseReportResult(
   structuredContent: unknown,
   content?: readonly { type: string; text?: string }[],
 ): { ok: true; reportId: string } | { ok: false; message: string } {
-  const raw = isObject(structuredContent)
-    ? structuredContent
-    : extractTextJson(content);
-  if (!isObject(raw)) return { ok: false, message: "Invalid response" };
+  const raw = unwrapPayload(structuredContent, content);
+  if (!raw) return { ok: false, message: "Invalid response" };
   if (raw.ok === true && typeof raw.report_id === "string") {
     return { ok: true, reportId: raw.report_id };
   }

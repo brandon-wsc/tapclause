@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   actionableConditions,
+  exclusiveGroupKey,
+  isSafeHttpUrl,
   parseScorePayload,
   partitionCandidates,
   resolveLocale,
@@ -66,15 +68,25 @@ describe("score-view model", () => {
     expect(failed.map((r) => r.rate_id)).toEqual(["rate_fail_1", "rate_fail_2"]);
   });
 
-  it("identifies exclusive groups shared by more than one returned rate", () => {
+  it("identifies exclusive groups shared by more than one rate on the same card", () => {
     const rows = [
-      makeCandidate({ rate_id: "r1", exclusive_group: "g_shared" }),
-      makeCandidate({ rate_id: "r2", exclusive_group: "g_shared" }),
-      makeCandidate({ rate_id: "r3", exclusive_group: "g_single" }),
-      makeCandidate({ rate_id: "r4", exclusive_group: null }),
+      makeCandidate({ rate_id: "r1", card_id: "card_a", exclusive_group: "tier" }),
+      makeCandidate({ rate_id: "r2", card_id: "card_a", exclusive_group: "tier" }),
+      makeCandidate({ rate_id: "r3", card_id: "card_b", exclusive_group: "tier" }),
+      makeCandidate({ rate_id: "r4", card_id: "card_c", exclusive_group: null }),
     ];
 
-    expect([...sharedExclusiveGroups(rows)]).toEqual(["g_shared"]);
+    expect([...sharedExclusiveGroups(rows)]).toEqual([
+      exclusiveGroupKey("card_a", "tier"),
+    ]);
+  });
+
+  it("rejects non-http schemes and example.invalid placeholder URLs", () => {
+    expect(isSafeHttpUrl("https://www.hsbc.com.hk/cards")).toBe(true);
+    expect(isSafeHttpUrl("https://example.invalid/tnc")).toBe(false);
+    expect(isSafeHttpUrl("https://sub.example.invalid/tnc")).toBe(false);
+    expect(isSafeHttpUrl("javascript:alert(1)")).toBe(false);
+    expect(isSafeHttpUrl(null)).toBe(false);
   });
 
   it("surfaces only actionable conditions (unchecked, applied, and failed when requested)", () => {

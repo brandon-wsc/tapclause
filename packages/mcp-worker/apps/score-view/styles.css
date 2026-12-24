@@ -19,6 +19,25 @@
   --tc-font: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
 }
 
+:root[data-theme="dark"] {
+  --tc-bg: var(--color-background-primary, #18181b);
+  --tc-bg-subtle: var(--color-background-secondary, #27272a);
+  --tc-bg-muted: var(--color-background-tertiary, #3f3f46);
+  --tc-text: var(--color-text-primary, #f4f4f5);
+  --tc-text-muted: var(--color-text-secondary, #a1a1aa);
+  --tc-text-faint: var(--color-text-tertiary, #71717a);
+  --tc-border: var(--color-border-primary, #3f3f46);
+  --tc-accent: var(--color-text-info, #2dd4bf);
+  --tc-ok-bg: var(--color-background-success, #14532d);
+  --tc-ok-fg: var(--color-text-success, #86efac);
+  --tc-warn-bg: var(--color-background-warning, #78350f);
+  --tc-warn-fg: var(--color-text-warning, #fde68a);
+  --tc-err-bg: var(--color-background-danger, #7f1d1d);
+  --tc-err-fg: var(--color-text-danger, #fca5a5);
+  --tc-info-bg: var(--color-background-info, #1e3a8a);
+  --tc-info-fg: var(--color-text-info, #93c5fd);
+}
+
 * {
   box-sizing: border-box;
 }

@@ -8,6 +8,7 @@ import { messagesFor, termKindLabel, type Messages } from "./i18n.js";
 import {
   actionableConditions,
   cardUrl,
+  exclusiveGroupKey,
   formatHkd,
   formatRateDisplay,
   isSafeHttpUrl,
@@ -481,7 +482,10 @@ function renderCandidateRow(
     nameGroup.append(el("span", "tc-card-name", row.card_name));
   }
 
-  if (row.exclusive_group && sharedGroups.has(row.exclusive_group)) {
+  if (
+    row.exclusive_group &&
+    sharedGroups.has(exclusiveGroupKey(row.card_id, row.exclusive_group))
+  ) {
     nameGroup.append(el("span", "tc-badge tc-badge-neutral", m.nonStackable));
   }
   if (row.illustrative) {
@@ -600,7 +604,7 @@ function renderAll(): void {
   }
 
   const { eligible, failed } = partitionCandidates(state.payload.candidates);
-  const sharedGroups = sharedExclusiveGroups(state.payload.candidates);
+  const sharedGroups = sharedExclusiveGroups(eligible);
 
   if (eligible.length === 0) {
     const empty = el("div", "tc-empty");
