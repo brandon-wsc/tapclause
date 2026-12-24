@@ -66,7 +66,7 @@ describe("card-view model", () => {
       kind: "cards",
       as_of: null,
       seed_as_of: "2026-04-01",
-      warnings: [],
+      unknownTagId: null,
       degradedArms: [],
     });
     if (parsed?.kind === "cards") {
@@ -106,7 +106,7 @@ describe("card-view model", () => {
       as_of: "2026-05-01",
       query: "online shopping",
       filters: { issuer: "HSBC", tag_id: "online" },
-      warnings: ["unknown_tag_id:bogus"],
+      unknownTagId: "bogus",
       degradedArms: ["expand"],
     });
     if (parsed?.kind === "cards") {
@@ -213,8 +213,9 @@ describe("card-view model", () => {
     expect(inactive.map((r) => r.rate_id)).toEqual(["r_expired", "r_future"]);
   });
 
-  it("models ADR 0012 three-state annual fee summary", () => {
+  it("models ADR 0012 three-state annual fee summary and out-of-window fees", () => {
     expect(feeSummaryState([])).toEqual({ state: "not_researched" });
+    expect(feeSummaryState([], 1)).toEqual({ state: "out_of_window" });
 
     const freeFee = makeFee({ fee_hkd: 0, waiver_policy: "not_applicable" });
     expect(feeSummaryState([freeFee])).toEqual({

@@ -181,55 +181,68 @@ function toggleMatchedTerms(cardId: string, termIds: readonly string[]): void {
   renderAll();
 }
 
-function loadedBundles(): CardBundleRecord[] {
+function buildReportOptions(m: CardViewMessages): ReportOption[] {
   if (!state.payload || state.payload.kind === "error") return [];
-  if (state.payload.kind === "cards") return state.payload.cards;
-  const out: CardBundleRecord[] = [];
+  const options: ReportOption[] = [];
+  if (state.payload.kind === "cards") {
+    for (const bundle of state.payload.cards) {
+      options.push({
+        kind: "card",
+        id: bundle.card.id,
+        label: `${m.reportTargetKindLabel.card}: ${bundle.card.name}`,
+      });
+      for (const rate of bundle.rates) {
+        const rateText = formatRateDisplay(rate.value, rate.kind, rate.unit);
+        options.push({
+          kind: "rate",
+          id: rate.rate_id,
+          label: `${m.reportTargetKindLabel.rate}: ${bundle.card.name} (${rateText})`,
+        });
+      }
+    }
+    return options;
+  }
+
   for (const cand of state.payload.candidates) {
     const loaded = state.cardCache.get(cand.card_id);
-    if (loaded?.status === "ready") out.push(loaded.bundle);
-  }
-  return out;
-}
-
-function buildReportOptions(
-  bundles: readonly CardBundleRecord[],
-  m: CardViewMessages,
-): ReportOption[] {
-  const options: ReportOption[] = [];
-  for (const bundle of bundles) {
-    options.push({
-      kind: "card",
-      id: bundle.card.id,
-      label: `${m.reportTargetKindLabel.card}: ${bundle.card.name}`,
-    });
-    for (const rate of bundle.rates) {
-      const rateText = formatRateDisplay(rate.value, rate.kind, rate.unit);
+    if (loaded?.status === "ready") {
+      const { bundle } = loaded;
       options.push({
-        kind: "rate",
-        id: rate.rate_id,
-        label: `${m.reportTargetKindLabel.rate}: ${bundle.card.name} (${rateText})`,
+        kind: "card",
+        id: bundle.card.id,
+        label: `${m.reportTargetKindLabel.card}: ${bundle.card.name}`,
+      });
+      for (const rate of bundle.rates) {
+        const rateText = formatRateDisplay(rate.value, rate.kind, rate.unit);
+        options.push({
+          kind: "rate",
+          id: rate.rate_id,
+          label: `${m.reportTargetKindLabel.rate}: ${bundle.card.name} (${rateText})`,
+        });
+      }
+    } else {
+      options.push({
+        kind: "card",
+        id: cand.card_id,
+        label: `${m.reportTargetKindLabel.card}: ${cand.card_id}`,
       });
     }
   }
   return options;
 }
 
-function toggleFooterReport(
-  bundles: readonly CardBundleRecord[],
-  m: CardViewMessages,
-): void {
-  if (!state.canServerTools || bundles.length === 0) return;
+function toggleFooterReport(options: readonly ReportOption[]): void {
+  if (!state.canServerTools || options.length === 0) return;
   if (state.report) {
     state.report = null;
     renderAll();
     return;
   }
-  const first = bundles[0];
+  const first = options[0];
   state.report = {
-    targetKind: "card",
-    targetId: first.card.id,
-    cardName: `${m.reportTargetKindLabel.card}: ${first.card.name}`,
+    targetKind: first.kind,
+    targetId: first.id,
+    cardName: first.label,
     field: "annual_fee",
     claimedValue: "",
     evidenceUrl: "",
@@ -317,11 +330,8 @@ function renderWarnings(
   m: CardViewMessages,
 ): HTMLElement[] {
   const nodes: HTMLElement[] = [];
-  for (const warn of payload.warnings) {
-    const text = warn.startsWith("unknown_tag_id:")
-      ? m.unknownTagWarning(warn.slice("unknown_tag_id:".length))
-      : warn;
-    nodes.push(el("div", "tc-warning", text));
+  if (payload.unknownTagId) {
+    nodes.push(el("div", "tc-warning", m.unknownTagWarning(payload.unknownTagId)));
   }
   if (payload.degradedArms.length > 0) {
     nodes.push(
@@ -333,11 +343,15 @@ function renderWarnings(
 
 function renderFeeSummaryPill(
   activeFees: readonly CardFeeRow[],
+  totalFeeCount: number,
   m: CardViewMessages,
 ): HTMLElement {
-  const summary = feeSummaryState(activeFees);
+  const summary = feeSummaryState(activeFees, totalFeeCount);
   if (summary.state === "not_researched") {
     return el("span", "tc-badge tc-badge-neutral", m.feeNotResearched);
+  }
+  if (summary.state === "out_of_window") {
+    return el("span", "tc-badge tc-badge-neutral", m.feeOutOfWindow);
   }
   if (summary.state === "no_fee") {
     return el("span", "tc-badge tc-badge-cited", m.noAnnualFee);
@@ -475,20 +489,18 @@ function renderFeeRow(
 
   const top = el("div", "tc-fee-top");
   const left = el("div", "tc-card-name-group");
-  const amountLabel =
-    fee.fee_hkd === 0 && fee.waiver_policy === "not_applicable"
-      ? m.noAnnualFee
-      : fee.fee_hkd !== null
-        ? m.feePerYear(formatHkd(fee.fee_hkd))
-        : m.feeAmountUnresearched;
+  const isNoFee = fee.fee_hkd === 0 && fee.waiver_policy === "not_applicable";
+  const amountLabel = isNoFee
+    ? formatHkd(0)
+    : fee.fee_hkd !== null
+      ? m.feePerYear(formatHkd(fee.fee_hkd))
+      : m.feeAmountUnresearched;
   left.append(el("span", "tc-fee-amount", amountLabel));
   left.append(
     el(
       "span",
-      fee.fee_hkd === 0 && fee.waiver_policy === "not_applicable"
-        ? "tc-badge tc-badge-cited"
-        : "tc-badge tc-badge-neutral",
-      waiverPolicyLabel(fee.waiver_policy, m),
+      isNoFee ? "tc-badge tc-badge-cited" : "tc-badge tc-badge-neutral",
+      isNoFee ? m.noAnnualFee : waiverPolicyLabel(fee.waiver_policy, m),
     ),
   );
   if (fee.illustrative) {
@@ -533,17 +545,27 @@ function renderFeeRow(
 
 function renderFeeSection(
   activeFees: readonly CardFeeRow[],
+  totalFeeCount: number,
   m: CardViewMessages,
 ): HTMLElement {
   const section = el("div", "tc-sheet-section");
   section.append(el("h3", "tc-section-title", m.feesHeading));
 
-  const summary = feeSummaryState(activeFees);
+  const summary = feeSummaryState(activeFees, totalFeeCount);
   if (summary.state === "not_researched") {
     const box = el("div", "tc-fee-unresearched");
     box.append(
       el("span", "tc-badge tc-badge-neutral", m.feeNotResearched),
       el("span", "tc-footer", m.feeNotResearchedHint),
+    );
+    section.append(box);
+    return section;
+  }
+  if (summary.state === "out_of_window") {
+    const box = el("div", "tc-fee-unresearched");
+    box.append(
+      el("span", "tc-badge tc-badge-neutral", m.feeOutOfWindow),
+      el("span", "tc-footer", m.feeOutOfWindowHint),
     );
     section.append(box);
     return section;
@@ -675,7 +697,7 @@ function renderCardSheet(
   }
   sheet.append(ratesSection);
 
-  sheet.append(renderFeeSection(activeFees, m));
+  sheet.append(renderFeeSection(activeFees, bundle.fees.length, m));
 
   if (inactiveRates.length > 0 || inactiveFees.length > 0) {
     const inactiveWrap = el("div", "tc-inactive-section");
@@ -753,7 +775,7 @@ function renderAccordionCard(
 
   const right = el("div", "tc-accordion-right");
   right.append(
-    renderFeeSummaryPill(activeFees, m),
+    renderFeeSummaryPill(activeFees, bundle.fees.length, m),
     el("span", "tc-rate-count", m.activeRateCount(activeRates.length)),
   );
 
@@ -873,16 +895,16 @@ function renderCandidateRow(
 }
 
 function renderFooter(
-  bundles: readonly CardBundleRecord[],
+  options: readonly ReportOption[],
   m: CardViewMessages,
 ): HTMLElement {
   const bar = el("footer", "tc-footer-bar");
   bar.append(el("p", "tc-footer", m.footerNote));
 
-  if (state.canServerTools && bundles.length > 0) {
+  if (state.canServerTools && options.length > 0) {
     const rptBtn = el("button", "tc-link", m.reportButton);
     rptBtn.type = "button";
-    rptBtn.addEventListener("click", () => toggleFooterReport(bundles, m));
+    rptBtn.addEventListener("click", () => toggleFooterReport(options));
     bar.append(rptBtn);
   }
   return bar;
@@ -980,14 +1002,14 @@ function renderAll(): void {
     }
   }
 
-  const bundles = loadedBundles();
-  root.append(renderFooter(bundles, m));
+  const reportOptions = buildReportOptions(m);
+  root.append(renderFooter(reportOptions, m));
 
   if (state.report) {
     root.append(
       renderReportPanel({
         draft: state.report,
-        options: buildReportOptions(bundles, m),
+        options: reportOptions,
         onSubmit: (draft) => {
           void submitReport(draft, m);
         },

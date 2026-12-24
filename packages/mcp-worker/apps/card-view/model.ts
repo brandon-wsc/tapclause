@@ -107,7 +107,7 @@ export type CardViewPayload =
       as_of: string | null;
       query?: string;
       filters?: SearchFilters;
-      warnings: string[];
+      unknownTagId: string | null;
       degradedArms: string[];
       cards: CardBundleRecord[];
     }
@@ -118,7 +118,7 @@ export type CardViewPayload =
       as_of: string | null;
       query: string;
       filters?: SearchFilters;
-      warnings: string[];
+      unknownTagId: string | null;
       degradedArms: string[];
       candidates: CardCandidatePointer[];
     }
@@ -132,6 +132,7 @@ export type CardViewPayload =
 
 export type FeeSummaryState =
   | { state: "not_researched" }
+  | { state: "out_of_window" }
   | { state: "no_fee"; fee: CardFeeRow }
   | { state: "fee"; fees: CardFeeRow[]; primaryFeeHkd: number | null };
 
@@ -150,18 +151,27 @@ export function partitionByWindow<
   return { active, inactive };
 }
 
-export function feeSummaryState(fees: readonly CardFeeRow[]): FeeSummaryState {
-  if (fees.length === 0) {
-    return { state: "not_researched" };
+export function feeSummaryState(
+  activeFees: readonly CardFeeRow[],
+  totalFeeCount = activeFees.length,
+): FeeSummaryState {
+  if (activeFees.length === 0) {
+    return totalFeeCount > 0
+      ? { state: "out_of_window" }
+      : { state: "not_researched" };
   }
   if (
-    fees.every(
+    activeFees.every(
       (f) => f.fee_hkd === 0 && f.waiver_policy === "not_applicable",
     )
   ) {
-    return { state: "no_fee", fee: fees[0] };
+    return { state: "no_fee", fee: activeFees[0] };
   }
-  return { state: "fee", fees: [...fees], primaryFeeHkd: fees[0].fee_hkd };
+  return {
+    state: "fee",
+    fees: [...activeFees],
+    primaryFeeHkd: activeFees[0].fee_hkd,
+  };
 }
 
 function defaultProvenance(): Provenance {
@@ -192,12 +202,8 @@ function readFilters(raw: Record<string, unknown>): SearchFilters | undefined {
   return { issuer, tag_id };
 }
 
-function readWarnings(raw: Record<string, unknown>): string[] {
-  const warnings: string[] = [];
-  if (typeof raw.unknown_tag_id === "string") {
-    warnings.push(`unknown_tag_id:${raw.unknown_tag_id}`);
-  }
-  return warnings;
+function readUnknownTagId(raw: Record<string, unknown>): string | null {
+  return typeof raw.unknown_tag_id === "string" ? raw.unknown_tag_id : null;
 }
 
 function readDegradedArms(raw: Record<string, unknown>): string[] {
@@ -255,7 +261,7 @@ export function parseCardViewPayload(
       provenance: readProvenance(raw),
       seed_as_of: seedAsOf,
       as_of: null,
-      warnings: [],
+      unknownTagId: null,
       degradedArms: [],
       cards: [bundle],
     };
@@ -269,7 +275,7 @@ export function parseCardViewPayload(
       as_of: readAsOf(raw),
       query: typeof raw.query === "string" ? raw.query : undefined,
       filters: readFilters(raw),
-      warnings: readWarnings(raw),
+      unknownTagId: readUnknownTagId(raw),
       degradedArms: readDegradedArms(raw),
       cards: raw.records as unknown as CardBundleRecord[],
     };
@@ -288,7 +294,7 @@ export function parseCardViewPayload(
       as_of: readAsOf(raw),
       query: typeof raw.query === "string" ? raw.query : "",
       filters: readFilters(raw),
-      warnings: readWarnings(raw),
+      unknownTagId: readUnknownTagId(raw),
       degradedArms: readDegradedArms(raw),
       candidates,
     };

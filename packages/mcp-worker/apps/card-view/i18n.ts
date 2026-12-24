@@ -20,6 +20,8 @@ export interface CardViewMessages extends SharedMessages {
   noActiveRates: string;
   feeNotResearched: string;
   feeNotResearchedHint: string;
+  feeOutOfWindow: string;
+  feeOutOfWindowHint: string;
   noAnnualFee: string;
   feeAmountUnresearched: string;
   feePerYear: (formatted: string) => string;
@@ -32,8 +34,6 @@ export interface CardViewMessages extends SharedMessages {
   inactiveFeesLabel: string;
   candidateLoading: string;
   candidateErrorPrefix: string;
-  expandCard: string;
-  collapseCard: string;
   footerNote: string;
 }
 
@@ -51,6 +51,9 @@ const EN: CardViewMessages = {
   feeNotResearched: "Not researched",
   feeNotResearchedHint:
     "Annual fee has not been verified yet — do not assume no annual fee.",
+  feeOutOfWindow: "Out-of-window fee",
+  feeOutOfWindowHint:
+    "No annual fee record is active on this date — see out-of-window records below.",
   noAnnualFee: "No annual fee",
   feeAmountUnresearched: "Amount unresearched",
   feePerYear: (formatted) => `${formatted} / yr`,
@@ -73,8 +76,6 @@ const EN: CardViewMessages = {
   inactiveFeesLabel: "Out-of-window fees",
   candidateLoading: "Loading card details…",
   candidateErrorPrefix: "Could not load card",
-  expandCard: "Show details",
-  collapseCard: "Hide details",
   footerNote:
     "Curated HK card facts only — no ranking. Tap terms for issuer clauses.",
 };
@@ -92,6 +93,8 @@ const ZH_HK: CardViewMessages = {
   noActiveRates: "此日期沒有生效比率。",
   feeNotResearched: "尚未核實",
   feeNotResearchedHint: "年費資料尚未核實，請勿假設免年費。",
+  feeOutOfWindow: "非生效期年費",
+  feeOutOfWindowHint: "此日期沒有生效年費紀錄，請查閱下方非生效期紀錄。",
   noAnnualFee: "免年費",
   feeAmountUnresearched: "金額未核實",
   feePerYear: (formatted) => `${formatted}／年`,
@@ -109,8 +112,6 @@ const ZH_HK: CardViewMessages = {
   inactiveFeesLabel: "非生效期年費",
   candidateLoading: "正在載入信用卡詳情…",
   candidateErrorPrefix: "未能載入信用卡",
-  expandCard: "展開詳情",
-  collapseCard: "收起詳情",
   footerNote: "僅提供已核對香港信用卡事實，不作排名。點擊條款可查發卡機構原文。",
 };
 
