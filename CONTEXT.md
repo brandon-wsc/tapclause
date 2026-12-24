@@ -5,7 +5,7 @@ A remote source of structured Hong Kong credit-card facts for other agents.
 ## Language
 
 **Caller**:
-An agent that invokes TapClause tools. TapClause has no person using it directly.
+An agent that invokes TapClause tools. TapClause has no standalone consumer app; a person only encounters TapClause through the caller's conversation or an inline view the caller's host renders for a tool result.
 _Avoid_: User, customer
 
 **Card**:

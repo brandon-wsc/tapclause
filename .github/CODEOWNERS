@@ -6,4 +6,5 @@
 
 /packages/mcp-worker/migrations/    @brandon-wsc
 /packages/mcp-worker/wrangler.jsonc @brandon-wsc
+/packages/mcp-worker/apps/          @brandon-wsc
 /packages/site/src/                 @brandon-wsc

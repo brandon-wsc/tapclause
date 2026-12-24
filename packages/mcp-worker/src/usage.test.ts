@@ -147,6 +147,8 @@ describe("rpc method bucket", () => {
   it("names single requests, batches, notifications, and junk", () => {
     expect(rpcMethod({ method: "tools/call" })).toBe("tools/call");
     expect(rpcMethod({ method: "initialize" })).toBe("initialize");
+    expect(rpcMethod({ method: "resources/list" })).toBe("resources/list");
+    expect(rpcMethod({ method: "resources/read" })).toBe("resources/read");
     expect(rpcMethod([{ method: "tools/call" }, { method: "ping" }])).toBe(
       "batch",
     );
@@ -454,6 +456,31 @@ describe("usage data points", () => {
     for (const p of points) {
       for (const b of p.blobs) {
         expect(b).not.toContain(canary);
+      }
+    }
+  });
+
+  it("records resources/list and resources/read in blob3 with no PII", async () => {
+    const { points, sink } = fakeSink();
+    const listRes = await call("/mcp", rpc("resources/list"), { USAGE: sink });
+    expect(listRes.status).toBe(200);
+    await drain(listRes);
+
+    const readRes = await call(
+      "/mcp",
+      rpc("resources/read", { uri: "ui://tapclause/score-view" }),
+      { USAGE: sink },
+    );
+    expect(readRes.status).toBe(200);
+    await drain(readRes);
+
+    const methods = points
+      .filter((p) => p.blobs[0] === "request")
+      .map((p) => p.blobs[2]);
+    expect(methods).toEqual(["resources/list", "resources/read"]);
+    for (const p of points) {
+      for (const b of p.blobs) {
+        expect(b).not.toContain("ui://tapclause/score-view");
       }
     }
   });

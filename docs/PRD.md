@@ -172,6 +172,14 @@ When `checked_exclusions` contains keys that matched no term on any scored rate,
 
 A cleared exclusion is the caller saying "this does not apply", not TapClause deciding the spend is eligible — `caller_settled` records an assertion, not a verification.
 
+### 5.1 Inline MCP App view (`ui://tapclause/score-view`)
+
+On the public `/mcp` surface, `score_candidates` attaches `_meta.ui.resourceUri = "ui://tapclause/score-view"` pointing to a self-contained HTML resource (`text/html;profile=mcp-app`) for hosts that support the MCP Apps extension ([ADR 0046](adr/0046-mcp-apps-score-view.md)). Hosts without MCP Apps support ignore `_meta.ui` and consume `content` and `structuredContent` unchanged; `/maintainer` does not register UI metadata or resources.
+
+- **Presentation:** Renders a compact receipt-style trust card with TapClause provenance (`provenance`, `seed_as_of`), eligible rows in exact server order (`card_id`, `rate_id` — no toolbar, default ranking, or winner badge), human-readable kind labels without raw internal IDs, non-stackable indicators for shared `exclusive_group` rates, and rows with `failed_terms` collapsed into a bottom disclosure.
+- **In-frame actions:** Actionable condition pills (`unchecked`, `applied`, and `failed` inside the collapsed disclosure) invoke `get_term` via `callServerTool` to inspect the clause text; each row's verification date opens its issuer `source_url` via `openLink`; a single footer "Report outdated" button opens an inline panel to submit `report_issue` for a selected rate. No live re-scoring or wallet storage runs inside the frame.
+- **Locale & theme:** UI chrome follows `hostContext.locale` (`zh*` → Traditional Chinese, else English) with an in-frame `EN / 繁中` toggle, while D1 fact fields stay English-canonical ([ADR 0003](adr/0003-facts-language.md)). Theme follows host CSS variables (`light`/`dark`), and CSP forbids external network requests (`connectDomains: []`, `resourceDomains: []`).
+
 ## 6. States
 
 | State | Behaviour |

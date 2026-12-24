@@ -38,7 +38,7 @@ unchanged, and no new ADR is needed.
    | column | content |
    |---|---|
    | blob2 | surface: `mcp` |
-   | blob3 | RPC method: `server/discover` / `initialize` / `tools/list` / `tools/call` / `ping` / `notification` / `batch` / `other` / `none` (any JSON array is `batch`, including a homogeneous one) |
+   | blob3 | RPC method: `server/discover` / `initialize` / `tools/list` / `tools/call` / `resources/list` / `resources/read` / `ping` / `notification` / `batch` / `other` / `none` (any JSON array is `batch`, including a homogeneous one) |
    | blob4 | HTTP outcome: `ok` for status < 400, otherwise `error` / `rate_limited` / `unauthorized` / `not_found` |
    | blob5 | ua_bucket: `claude` / `cursor` / `chatgpt` / `grok` / `inspector` / `scanner` / `python` / `node` / `browser` / `other` / `-` |
    | blob6 | coarse geo: `hk` / `other` / `-`, mapped from `request.cf.country` |
