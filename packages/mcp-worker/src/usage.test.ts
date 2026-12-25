@@ -13,6 +13,7 @@ import type { TermSearchDeps } from "./query.js";
 import {
   argKeys,
   beginUsage,
+  classifyUa,
   clientBucket,
   rpcMethod,
   trackTool,
@@ -114,7 +115,7 @@ const req = (ua?: string, headers?: Record<string, string>) =>
     headers: { ...(ua ? { "user-agent": ua } : {}), ...headers },
   });
 
-describe("ua_bucket", () => {
+describe("ua_bucket and ua_class", () => {
   it("buckets known agents, browsers, and probes", () => {
     expect(uaBucket(req("Cursor/1.0.0"))).toBe("cursor");
     expect(uaBucket(req("python-httpx2/2.15.1"))).toBe("python");
@@ -125,6 +126,64 @@ describe("ua_bucket", () => {
     expect(uaBucket(req("Mozilla/5.0", { "x-cardex-probe": "1" }))).toBe(
       "browser",
     );
+  });
+
+  it("classifies named clients, probes, scripts, and unknown UAs consistently", () => {
+    expect(classifyUa(req("claude-cli/1.2.3"))).toEqual({
+      bucket: "claude",
+      uaClass: "named_client",
+    });
+    expect(classifyUa(req("Cursor/1.0 (Mozilla/5.0)"))).toEqual({
+      bucket: "cursor",
+      uaClass: "named_client",
+    });
+    expect(classifyUa(req("CensysInspect/1.1"))).toEqual({
+      bucket: "scanner",
+      uaClass: "probe",
+    });
+    expect(classifyUa(req("UptimeRobot/2.0"))).toEqual({
+      bucket: "probe",
+      uaClass: "probe",
+    });
+    expect(classifyUa(req("curl/8.5.0"))).toEqual({
+      bucket: "curl",
+      uaClass: "script",
+    });
+    expect(classifyUa(req("Go-http-client/2.0"))).toEqual({
+      bucket: "script",
+      uaClass: "script",
+    });
+    expect(classifyUa(req("python-requests/2.32.0"))).toEqual({
+      bucket: "python",
+      uaClass: "script",
+    });
+    expect(classifyUa(req("undici"))).toEqual({
+      bucket: "node",
+      uaClass: "script",
+    });
+    expect(classifyUa(req("Mozilla/5.0 (iPhone)"))).toEqual({
+      bucket: "browser",
+      uaClass: "unknown",
+    });
+    expect(classifyUa(req("WeirdThing/9.9"))).toEqual({
+      bucket: "other",
+      uaClass: "unknown",
+    });
+    expect(classifyUa(req())).toEqual({
+      bucket: "-",
+      uaClass: "unknown",
+    });
+    expect(classifyUa(req("Mozilla/5.0 (X11; Ubuntu; Linux x86_64)"))).toEqual({
+      bucket: "browser",
+      uaClass: "unknown",
+    });
+    expect(classifyUa(req("Bun/1.1.0"))).toEqual({
+      bucket: "script",
+      uaClass: "script",
+    });
+    expect(
+      classifyUa(req("Mozilla/5.0", { "x-cardex-probe": "1" })).uaClass,
+    ).toBe("unknown");
   });
 });
 
@@ -147,6 +206,8 @@ describe("rpc method bucket", () => {
   it("names single requests, batches, notifications, and junk", () => {
     expect(rpcMethod({ method: "tools/call" })).toBe("tools/call");
     expect(rpcMethod({ method: "initialize" })).toBe("initialize");
+    expect(rpcMethod({ method: "resources/list" })).toBe("resources/list");
+    expect(rpcMethod({ method: "resources/read" })).toBe("resources/read");
     expect(rpcMethod([{ method: "tools/call" }, { method: "ping" }])).toBe(
       "batch",
     );
@@ -198,6 +259,7 @@ describe("usage data points", () => {
       "external",
       "-",
       "-",
+      "unknown",
     ]);
     expect(tool?.blobs.slice(1)).toEqual([
       "mcp",
@@ -210,6 +272,7 @@ describe("usage data points", () => {
       "-",
       "-",
       "-",
+      "unknown",
     ]);
     expect(tool?.indexes).toEqual(request?.indexes);
     expect(tool?.doubles[1]).toBeGreaterThan(0);
@@ -291,6 +354,7 @@ describe("usage data points", () => {
     expect(row?.blobs[4]).toBe("browser");
     expect(row?.blobs[5]).toBe("hk");
     expect(row?.blobs[7]).toBe("self");
+    expect(row?.blobs[10]).toBe("unknown");
   });
 
   it("does not record privileged-surface activity", async () => {
@@ -458,6 +522,62 @@ describe("usage data points", () => {
     }
   });
 
+  it("never writes a raw User-Agent (ua canary)", async () => {
+    const { points, sink } = fakeSink();
+    const canary = "canary-personal-ua-xyz";
+    const base = rpc("tools/call", {
+      name: "list_tags",
+      arguments: { limit: 1 },
+    });
+    const res = await call(
+      "/mcp",
+      {
+        ...base,
+        headers: { ...base.headers, "user-agent": canary },
+      },
+      { USAGE: sink },
+    );
+    expect(res.status).toBe(200);
+    await drain(res);
+
+    const request = points.find((p) => p.blobs[0] === "request");
+    const tool = points.find((p) => p.blobs[0] === "tool_call");
+    expect(request?.blobs[4]).toBe("other");
+    expect(request?.blobs[10]).toBe("unknown");
+    expect(tool?.blobs[4]).toBe("other");
+    expect(tool?.blobs[11]).toBe("unknown");
+    for (const p of points) {
+      for (const b of p.blobs) {
+        expect(b).not.toContain(canary);
+      }
+    }
+  });
+
+  it("records resources/list and resources/read in blob3 with no PII", async () => {
+    const { points, sink } = fakeSink();
+    const listRes = await call("/mcp", rpc("resources/list"), { USAGE: sink });
+    expect(listRes.status).toBe(200);
+    await drain(listRes);
+
+    const readRes = await call(
+      "/mcp",
+      rpc("resources/read", { uri: "ui://tapclause/score-view" }),
+      { USAGE: sink },
+    );
+    expect(readRes.status).toBe(200);
+    await drain(readRes);
+
+    const methods = points
+      .filter((p) => p.blobs[0] === "request")
+      .map((p) => p.blobs[2]);
+    expect(methods).toEqual(["resources/list", "resources/read"]);
+    for (const p of points) {
+      for (const b of p.blobs) {
+        expect(b).not.toContain("ui://tapclause/score-view");
+      }
+    }
+  });
+
   it("serves the surface untouched when the binding is absent", async () => {
     const res = await call(
       "/mcp",
@@ -473,6 +593,7 @@ describe("tool-level tracking", () => {
     surface: "mcp",
     reqId: "req-test",
     ua: "other",
+    uaClass: "unknown",
     country: "-",
     traffic: "external",
     protocol: "-",
@@ -508,6 +629,7 @@ describe("tool-level tracking", () => {
       surface: "mcp",
       reqId: "req-test",
       ua: "other",
+      uaClass: "unknown",
       country: "-",
       traffic: "self",
       protocol: "-",
@@ -590,6 +712,7 @@ describe("tool-level tracking", () => {
       "-",
       "thrown",
       "-",
+      "unknown",
     ]);
     expect(tool?.doubles[1]).toBe(0);
     expect(tool?.indexes).toEqual(["req-test"]);

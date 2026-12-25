@@ -21,11 +21,19 @@ export type UsageSink = Pick<AnalyticsEngineDataset, "writeDataPoint">;
 
 export type Surface = "mcp" | "maintainer" | "admin" | "asset_miss";
 
+export type UaClass = "probe" | "named_client" | "script" | "unknown";
+
+export interface UaClassification {
+  bucket: string;
+  uaClass: UaClass;
+}
+
 export interface ToolUsage {
   sink: UsageSink | undefined;
   surface: Surface;
   reqId: string;
   ua: string;
+  uaClass: UaClass;
   country: string;
   traffic: string;
   protocol: string;
@@ -45,24 +53,31 @@ export interface McpBody {
 
 const NONE = "-";
 
-const UA_MATCHES: [string, string][] = [
-  ["claude", "claude"],
-  ["cursor", "cursor"],
-  ["chatgpt", "chatgpt"],
-  ["openai", "chatgpt"],
-  ["grok", "grok"],
-  ["inspector", "inspector"],
-  ["censys", "scanner"],
-  ["masscan", "scanner"],
-  ["zmap", "scanner"],
-  ["python", "python"],
-  ["httpx", "python"],
-  ["aiohttp", "python"],
-  ["node", "node"],
-  ["undici", "node"],
-  ["axios", "node"],
-  ["mozilla", "browser"],
-  ["safari", "browser"],
+interface UaRule {
+  match: RegExp;
+  bucket: string;
+  uaClass: UaClass;
+}
+
+const UA_RULES: readonly UaRule[] = [
+  { match: /claude/, bucket: "claude", uaClass: "named_client" },
+  { match: /cursor/, bucket: "cursor", uaClass: "named_client" },
+  { match: /chatgpt|openai/, bucket: "chatgpt", uaClass: "named_client" },
+  { match: /grok/, bucket: "grok", uaClass: "named_client" },
+  { match: /inspector/, bucket: "inspector", uaClass: "named_client" },
+  { match: /\bcodex\b/, bucket: "codex", uaClass: "named_client" },
+  { match: /\bvscode\b|visual studio code/, bucket: "vscode", uaClass: "named_client" },
+  { match: /\bgemini\b/, bucket: "gemini", uaClass: "named_client" },
+  { match: /\bcline\b/, bucket: "cline", uaClass: "named_client" },
+  { match: /\bcontinue\b/, bucket: "continue", uaClass: "named_client" },
+  { match: /\bgoose\b/, bucket: "goose", uaClass: "named_client" },
+  { match: /censys|masscan|zmap|nuclei|shodan|zgrab/, bucket: "scanner", uaClass: "probe" },
+  { match: /uptimerobot|pingdom|checkly|betterstack|datadog|kube-probe/, bucket: "probe", uaClass: "probe" },
+  { match: /\bcurl\b/, bucket: "curl", uaClass: "script" },
+  { match: /\bwget\b|\bhttpie\b|go-http-client|\bokhttp\b|\bpostman\b|\binsomnia\b|\bbun\b|\bdeno\b/, bucket: "script", uaClass: "script" },
+  { match: /python|httpx|aiohttp|\brequests\b/, bucket: "python", uaClass: "script" },
+  { match: /\bnode\b|\bundici\b|\baxios\b/, bucket: "node", uaClass: "script" },
+  { match: /mozilla|safari/, bucket: "browser", uaClass: "unknown" },
 ];
 
 const CLIENT_BUCKETS: Record<string, string> = {
@@ -95,18 +110,19 @@ const CLIENT_BUCKETS: Record<string, string> = {
   goose: "goose",
 };
 
-const bucketed = (value: string, matches: [string, string][]) => {
-  for (const [needle, bucket] of matches) {
-    if (value.includes(needle)) return bucket;
-  }
-  return "other";
-};
-
-// UA describes the transport; x-cardex-probe is a separate traffic dimension.
-export function uaBucket(request: Request): string {
+export function classifyUa(request: Request): UaClassification {
   const ua = (request.headers.get("user-agent") ?? "").toLowerCase();
-  if (!ua) return NONE;
-  return bucketed(ua, UA_MATCHES);
+  if (!ua) return { bucket: NONE, uaClass: "unknown" };
+  for (const rule of UA_RULES) {
+    if (rule.match.test(ua)) {
+      return { bucket: rule.bucket, uaClass: rule.uaClass };
+    }
+  }
+  return { bucket: "other", uaClass: "unknown" };
+}
+
+export function uaBucket(request: Request): string {
+  return classifyUa(request).bucket;
 }
 
 // MCP clientInfo.name is caller-controlled free text — exact known names map
@@ -135,6 +151,8 @@ export function rpcMethod(body: unknown): string {
     case "initialize":
     case "tools/list":
     case "tools/call":
+    case "resources/list":
+    case "resources/read":
     case "ping":
       return method;
     default:
@@ -481,7 +499,7 @@ export function beginUsage(
   surface: Surface,
 ): RequestUsage {
   const reqId = crypto.randomUUID();
-  const ua = uaBucket(request);
+  const classified = classifyUa(request);
   const country =
     request.cf && typeof request.cf.country === "string"
       ? request.cf.country === "HK"
@@ -493,7 +511,8 @@ export function beginUsage(
     sink: activeSink,
     surface,
     reqId,
-    ua,
+    ua: classified.bucket,
+    uaClass: classified.uaClass,
     country,
     traffic: trafficBucket(request),
     protocol: requestProtocol(request, undefined),
@@ -514,12 +533,13 @@ export function beginUsage(
           surface,
           rpcMethod(body),
           outcomeFromStatus(response.status),
-          ua,
+          classified.bucket,
           country,
           tool.client,
           tool.traffic,
           tool.protocol,
           error,
+          classified.uaClass,
         ],
         doubles: [latencyMs],
         indexes: [reqId],
@@ -554,6 +574,7 @@ function writeToolCall(
       usage.protocol,
       error,
       usage.client,
+      usage.uaClass,
     ],
     doubles: [Date.now() - t0, count],
     indexes: [usage.reqId],

@@ -1,0 +1,77 @@
+@import "../shared/base.css";
+
+.tc-spend-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 7px 10px;
+  background: var(--tc-bg-subtle);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--tc-text-muted);
+}
+
+.tc-spend-amount {
+  font-weight: 600;
+  color: var(--tc-text);
+}
+
+.tc-row-failed {
+  opacity: 0.78;
+  background: var(--tc-bg-subtle);
+}
+
+.tc-metrics {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.tc-rate-val {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--tc-text-muted);
+}
+
+.tc-rebate-val {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--tc-ok-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.tc-rebate-null {
+  color: var(--tc-text-faint);
+  font-weight: 500;
+}
+
+.tc-row-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tc-pill-unchecked {
+  background: var(--tc-warn-bg);
+  color: var(--tc-warn-fg);
+}
+
+.tc-pill-applied {
+  background: var(--tc-info-bg);
+  color: var(--tc-info-fg);
+}
+
+.tc-pill-failed {
+  background: var(--tc-err-bg);
+  color: var(--tc-err-fg);
+}
+
+.tc-failed-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

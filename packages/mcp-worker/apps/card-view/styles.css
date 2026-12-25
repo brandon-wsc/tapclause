@@ -1,0 +1,219 @@
+@import "../shared/base.css";
+
+.tc-context-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 7px 10px;
+  background: var(--tc-bg-subtle);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--tc-text-muted);
+}
+
+.tc-query-text {
+  font-weight: 600;
+  color: var(--tc-text);
+}
+
+.tc-single-sheet {
+  border: 1px solid var(--tc-border);
+  border-radius: 10px;
+  padding: 12px;
+  background: var(--tc-bg);
+}
+
+.tc-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tc-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tc-sheet-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tc-card-sub {
+  font-size: 11.5px;
+  color: var(--tc-text-faint);
+}
+
+.tc-sheet-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tc-section-title {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--tc-text-faint);
+}
+
+.tc-rate-list,
+.tc-fee-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--tc-border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--tc-bg);
+}
+
+.tc-rate-row,
+.tc-fee-row {
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border-bottom: 1px solid var(--tc-border);
+}
+
+.tc-rate-row:last-child,
+.tc-fee-row:last-child {
+  border-bottom: none;
+}
+
+.tc-rate-top,
+.tc-fee-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tc-rate-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tc-rate-figure {
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--tc-ok-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.tc-fee-amount {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--tc-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.tc-fee-text {
+  margin: 0;
+  font-size: 12px;
+  color: var(--tc-text-muted);
+  white-space: pre-wrap;
+}
+
+.tc-fee-unresearched {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border: 1px solid var(--tc-border);
+  border-radius: 8px;
+  background: var(--tc-bg-subtle);
+}
+
+.tc-term-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tc-accordion-item {
+  gap: 8px;
+}
+
+.tc-accordion-trigger {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  cursor: pointer;
+  text-align: left;
+}
+
+.tc-accordion-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.tc-accordion-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.tc-chevron {
+  font-size: 11px;
+  color: var(--tc-text-faint);
+  width: 10px;
+  display: inline-block;
+}
+
+.tc-rate-count {
+  font-size: 11px;
+  color: var(--tc-text-faint);
+}
+
+.tc-candidate-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tc-candidate-trigger {
+  width: auto;
+  flex: 1 1 auto;
+  justify-content: flex-start;
+}
+
+.tc-inactive-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tc-inactive-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  opacity: 0.8;
+}

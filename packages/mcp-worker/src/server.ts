@@ -2,6 +2,8 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
 import type { Db } from "./db.js";
+import { CARD_VIEW_HTML } from "./generated/card-view-html.js";
+import { SCORE_VIEW_HTML } from "./generated/score-view-html.js";
 import { getGuide } from "./guides.js";
 
 import {
@@ -163,6 +165,73 @@ export function termIndexDeps(env: TermIndexBindings): TermIndexDeps | null {
   };
 }
 
+export const SCORE_VIEW_URI = "ui://tapclause/score-view";
+export const CARD_VIEW_URI = "ui://tapclause/card-view";
+export const MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
+
+const APP_VIEW_UI_META = {
+  ui: {
+    csp: { connectDomains: [], resourceDomains: [] },
+    prefersBorder: true,
+  },
+};
+
+function toolUiMeta(enabled: boolean | undefined, resourceUri: string) {
+  if (!enabled) return {};
+  return {
+    _meta: {
+      ui: { resourceUri },
+      "ui/resourceUri": resourceUri,
+    },
+  };
+}
+
+function registerAppViewResources(server: McpServer): void {
+  server.registerResource(
+    "score-view",
+    SCORE_VIEW_URI,
+    {
+      title: "TapClause Score View",
+      description:
+        "Inline MCP Apps view for score_candidates showing provenance, verification dates, conditions, issuer links, and issue reporting.",
+      mimeType: MCP_APP_MIME_TYPE,
+      _meta: APP_VIEW_UI_META,
+    },
+    () => ({
+      contents: [
+        {
+          uri: SCORE_VIEW_URI,
+          mimeType: MCP_APP_MIME_TYPE,
+          text: SCORE_VIEW_HTML,
+          _meta: APP_VIEW_UI_META,
+        },
+      ],
+    }),
+  );
+
+  server.registerResource(
+    "card-view",
+    CARD_VIEW_URI,
+    {
+      title: "TapClause Card View",
+      description:
+        "Inline MCP Apps view for get_card and search_cards showing card rates, three-state annual fees, provenance, issuer links, and issue reporting.",
+      mimeType: MCP_APP_MIME_TYPE,
+      _meta: APP_VIEW_UI_META,
+    },
+    () => ({
+      contents: [
+        {
+          uri: CARD_VIEW_URI,
+          mimeType: MCP_APP_MIME_TYPE,
+          text: CARD_VIEW_HTML,
+          _meta: APP_VIEW_UI_META,
+        },
+      ],
+    }),
+  );
+}
+
 // The public read tools, shared between /mcp and /maintainer (ADR 0002 —
 // the maintainer surface exposes fact reads plus its own write-lite tools).
 // Every input schema is strict: an unrecognized key is an InvalidParams
@@ -172,10 +241,15 @@ export interface SearchDeps {
   cards?: CardSearchDeps | null;
 }
 
+export interface ReadToolOptions {
+  ui?: boolean;
+}
+
 export function registerReadTools(
   server: McpServer,
   db: Db,
   deps: SearchDeps = {},
+  options: ReadToolOptions = {},
 ): void {
   const { terms: searchDeps = null, cards: cardDeps = null } = deps;
   server.registerTool(
@@ -200,6 +274,7 @@ export function registerReadTools(
       description: `One card by id, plus its rate summaries, term ids, and fee records. ${BUSINESS_DATE_NOTE} ${SEED_NOTE}`,
       inputSchema: strictInput({ id: z.string() }),
       annotations: { readOnlyHint: true },
+      ...toolUiMeta(options.ui, CARD_VIEW_URI),
     },
     async (args) => payload(await getCard(db, args.id)),
   );
@@ -265,6 +340,7 @@ export function registerReadTools(
         limit,
       }),
       annotations: { readOnlyHint: true },
+      ...toolUiMeta(options.ui, CARD_VIEW_URI),
     },
     async (args) => payload(await searchCards(db, cardDeps, args)),
   );
@@ -294,6 +370,7 @@ export function registerReadTools(
         limit,
       }),
       annotations: { readOnlyHint: true },
+      ...toolUiMeta(options.ui, SCORE_VIEW_URI),
     },
     async (args) => payload(await scoreCandidates(db, args)),
   );
@@ -322,7 +399,7 @@ export function trackServerTools(
     )) as unknown as McpServer["registerTool"];
 }
 
-export const SERVER_VERSION = "1.5.0";
+export const SERVER_VERSION = "1.6.0";
 
 const SERVER_INSTRUCTIONS =
   "TapClause returns curated Hong Kong credit-card facts only — it never names a best card or stores user wallets. Confirm which cards the user holds before treating alias or search hits as held. Pass currency and merchant_outside_hk to score_candidates whenever known, never quote a rate with failed_terms as available, and always surface unresolved unknown_exclusions and illustrative flags. Call get_guide for Hong Kong credit-card mechanics (CBF/DCC, e-wallets, cap windows, reward currencies, issuer conventions, annual fee waivers).";
@@ -337,7 +414,8 @@ export function buildServer(
     { instructions: SERVER_INSTRUCTIONS },
   );
   trackServerTools(server, usage);
-  registerReadTools(server, db, deps);
+  registerReadTools(server, db, deps, { ui: true });
+  registerAppViewResources(server);
 
   server.registerTool(
     "get_guide",

@@ -150,7 +150,7 @@ cmd_doctor() {
     echo "homepage is missing the copy button label" >&2
     exit 1
   fi
-  curl -sS -o /dev/null -w "%{http_code}" "$url/mcp" >/dev/null
+  curl -sS -H "x-cardex-probe: 1" -o /dev/null -w "%{http_code}" "$url/mcp" >/dev/null
   mkdir -p "$evidence"
   cat >"$evidence/doctor.json" <<EOF
 {"url":"$url","pid":$pid,"state":"$state","homepage":"zh-HK hero and 複製 present"}

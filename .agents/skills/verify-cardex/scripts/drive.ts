@@ -16,7 +16,11 @@ const request = {
 
 async function main() {
 const client = new Client({ name: "verify-cardex", version: "0.0.1" });
-await client.connect(new StreamableHTTPClientTransport(new URL(url)));
+await client.connect(
+  new StreamableHTTPClientTransport(new URL(url), {
+    requestInit: { headers: { "x-cardex-probe": "1" } },
+  }),
+);
 try {
   const result = await client.callTool(request);
   const text = result.content
