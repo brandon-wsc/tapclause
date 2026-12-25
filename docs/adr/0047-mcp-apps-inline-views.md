@@ -20,11 +20,12 @@ Four existing decisions constrain the design:
 ## Decision
 
 1. **Lock the public MCP Apps surface to two inline views on `/mcp` only.**
+   - Advertise `capabilities.extensions["io.modelcontextprotocol/ui"]: {}` on the public `/mcp` server (`buildServer`), emitted in both `initialize` and `server/discover`.
    - Register two self-contained HTML resources (`text/html;profile=mcp-app`) on the public `/mcp` server (`buildServer`):
      - `ui://tapclause/score-view`, attached to `score_candidates`.
      - `ui://tapclause/card-view`, attached to `get_card` and `search_cards`.
    - Attach `_meta: { ui: { resourceUri }, "ui/resourceUri": resourceUri }` on those three tools (emitting both nested and legacy flat keys, matching `@modelcontextprotocol/ext-apps`) without changing their input schemas, `content`, or `structuredContent` contracts.
-   - The `/maintainer` server registers neither `_meta.ui` nor `ui://` resources.
+   - The `/maintainer` server does not advertise `io.modelcontextprotocol/ui` and registers neither `_meta.ui` nor `ui://` resources.
    - All other tools (`resolve_alias`, `list_tags`, `lookup_rates`, `get_term`, `search_terms`, `get_guide`, `report_issue`) stay headless so intermediate lookups, term fan-outs, and prose guides do not clutter the conversation.
 
 2. **`ui://tapclause/score-view` — receipt trust card for spend scoring.**

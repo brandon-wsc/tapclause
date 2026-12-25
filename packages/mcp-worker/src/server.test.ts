@@ -355,6 +355,18 @@ describe("strict tool input", () => {
 });
 
 describe("MCP Apps inline views surface", () => {
+  it("declares the io.modelcontextprotocol/ui extension capability on public /mcp", async () => {
+    const { client, server } = await connect();
+    try {
+      expect(client.getServerCapabilities()?.extensions).toEqual({
+        "io.modelcontextprotocol/ui": {},
+      });
+    } finally {
+      await client.close();
+      await server.close();
+    }
+  });
+
   it("attaches _meta.ui.resourceUri only to score_candidates, get_card, and search_cards on public /mcp", async () => {
     const { client, server } = await connect();
     try {
@@ -443,6 +455,7 @@ describe("MCP Apps inline views surface", () => {
         expect(meta?.["ui/resourceUri"]).toBeUndefined();
       }
       expect(client.getServerCapabilities()?.resources).toBeUndefined();
+      expect(client.getServerCapabilities()?.extensions).toBeUndefined();
     } finally {
       await client.close();
       await server.close();

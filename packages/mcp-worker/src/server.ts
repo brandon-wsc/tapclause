@@ -168,6 +168,7 @@ export function termIndexDeps(env: TermIndexBindings): TermIndexDeps | null {
 export const SCORE_VIEW_URI = "ui://tapclause/score-view";
 export const CARD_VIEW_URI = "ui://tapclause/card-view";
 export const MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
+export const MCP_APP_EXTENSION_ID = "io.modelcontextprotocol/ui";
 
 const APP_VIEW_UI_META = {
   ui: {
@@ -411,7 +412,14 @@ export function buildServer(
 ): McpServer {
   const server = new McpServer(
     { name: "tapclause", version: SERVER_VERSION },
-    { instructions: SERVER_INSTRUCTIONS },
+    {
+      capabilities: {
+        extensions: {
+          [MCP_APP_EXTENSION_ID]: {},
+        },
+      },
+      instructions: SERVER_INSTRUCTIONS,
+    },
   );
   trackServerTools(server, usage);
   registerReadTools(server, db, deps, { ui: true });
