@@ -562,3 +562,110 @@ describe("admin TOTP session", () => {
     }
   });
 });
+
+async function parseMcpRpc(res: Response): Promise<{ result?: Record<string, unknown> }> {
+  const text = await res.text();
+  if (res.headers.get("content-type")?.includes("text/event-stream")) {
+    const line = text
+      .split("\n")
+      .find((entry) => entry.startsWith("data:"));
+    if (!line) throw new Error(`No SSE data line in response: ${text}`);
+    return JSON.parse(line.slice("data:".length).trim()) as {
+      result?: Record<string, unknown>;
+    };
+  }
+  return JSON.parse(text) as { result?: Record<string, unknown> };
+}
+
+describe("MCP capability advertisement over HTTP", () => {
+  const mcpHeaders = {
+    accept: "application/json, text/event-stream",
+    "CF-Connecting-IP": "10.0.1.1",
+  };
+
+  const initBody = {
+    jsonrpc: "2.0",
+    id: 1,
+    method: "initialize",
+    params: {
+      protocolVersion: "2025-06-18",
+      capabilities: {},
+      clientInfo: { name: "tapclause-test", version: "0.0.0" },
+    },
+  };
+
+  const discoverBody = {
+    jsonrpc: "2.0",
+    id: 2,
+    method: "server/discover",
+    params: {
+      _meta: {
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientCapabilities": {},
+        "io.modelcontextprotocol/clientInfo": {
+          name: "tapclause-test",
+          version: "0.0.0",
+        },
+      },
+    },
+  };
+
+  it("advertises io.modelcontextprotocol/ui in both initialize and server/discover on /mcp", async () => {
+    const initRes = await call("/mcp", post(initBody, mcpHeaders));
+    expect(initRes.status).toBe(200);
+    const initRpc = await parseMcpRpc(initRes);
+    expect(
+      (initRpc.result?.capabilities as { extensions?: unknown } | undefined)
+        ?.extensions,
+    ).toEqual({ "io.modelcontextprotocol/ui": {} });
+
+    const discoverRes = await call(
+      "/mcp",
+      post(discoverBody, {
+        ...mcpHeaders,
+        "mcp-protocol-version": "2026-07-28",
+        "mcp-method": "server/discover",
+      }),
+    );
+    expect(discoverRes.status).toBe(200);
+    const discoverRpc = await parseMcpRpc(discoverRes);
+    expect(
+      (discoverRpc.result?.capabilities as { extensions?: unknown } | undefined)
+        ?.extensions,
+    ).toEqual({ "io.modelcontextprotocol/ui": {} });
+  });
+
+  it("does not advertise io.modelcontextprotocol/ui on /maintainer", async () => {
+    const authHeaders = {
+      ...mcpHeaders,
+      Authorization: "Bearer test-token",
+    };
+    const initRes = await call(
+      "/maintainer",
+      post(initBody, authHeaders),
+      { ALLOW_DEV_IDENTITY: "true" },
+    );
+    expect(initRes.status).toBe(200);
+    const initRpc = await parseMcpRpc(initRes);
+    expect(
+      (initRpc.result?.capabilities as { extensions?: unknown } | undefined)
+        ?.extensions,
+    ).toBeUndefined();
+
+    const discoverRes = await call(
+      "/maintainer",
+      post(discoverBody, {
+        ...authHeaders,
+        "mcp-protocol-version": "2026-07-28",
+        "mcp-method": "server/discover",
+      }),
+      { ALLOW_DEV_IDENTITY: "true" },
+    );
+    expect(discoverRes.status).toBe(200);
+    const discoverRpc = await parseMcpRpc(discoverRes);
+    expect(
+      (discoverRpc.result?.capabilities as { extensions?: unknown } | undefined)
+        ?.extensions,
+    ).toBeUndefined();
+  });
+});
